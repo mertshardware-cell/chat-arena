@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Chats – All-out-Fight (Demo)</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="kaempfer.css">
+  <!-- Demo fuer Videos: nur erfundene Chats, keine echten Daten, kein Server-Abruf. Aufruf: /demo.html -->
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-zeile">
+      <span class="marke-titel">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17">
+            <path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h8A2.5 2.5 0 0 1 16.5 6v4.5A2.5 2.5 0 0 1 14 13H8.5L5 16v-3.2A2.5 2.5 0 0 1 3.5 10.5z" fill="#fff"/>
+            <path d="M19 8.2a2.3 2.3 0 0 1 1.5 2.1v4.4a2.5 2.5 0 0 1-2.5 2.5h-.3v2.6L14.5 17h-3.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+          </svg>
+        </span>
+        <h1>Chats</h1>
+        <span class="ansicht" role="group" aria-label="Ansicht">
+          <button type="button" aria-pressed="true">Liste</button>
+          <button type="button" aria-pressed="false">Mind-Map</button>
+        </span>
+      </span>
+      <div class="zaehler">
+        <span class="zahl rot"><span class="ausruf">!</span><b>3</b> Rückfragen</span>
+        <span class="zahl gruen"><span class="dot an"></span><b>4</b> arbeiten</span>
+        <span class="zahl violett"><span class="raute an">◆</span><b>5</b> Agenten</span>
+      </div>
+    </div>
+    <div class="kopf-zeile klein">
+      <span><span class="herz" aria-hidden="true"></span><span>12 Chats offen · All-out-Fight</span></span>
+      <span class="kopf-aktionen">
+        <label class="schalter kf-schalter"><input type="checkbox" class="kipp" id="kaempfer" checked> ⚔ Kämpfer</label>
+        <button type="button" class="kf-kill" id="kaempfer-kill" title="Endgegner rufen">☠ Kill</button>
+        <label class="schalter"><input type="checkbox" class="kipp"> Hinweis bei neuer Rückfrage</label>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2><span class="punkt rot"></span>Braucht dich <span class="anzahl">3</span></h2>
+      <div class="liste">
+        <article class="karte wartet">
+          <div class="karte-kopf"><button class="titel" type="button">Landingpage für Café Morgenrot</button><button class="ikon auf" type="button">↗</button><button class="ikon zu" type="button">×</button></div>
+          <div class="zeile"><span class="status rot">Wartet auf dich</span><span>seit 4 Min</span><span>· opus-5-5 medium</span></div>
+          <div class="frage"><div class="frage-text"><strong>Rückfrage:</strong>Soll das Hero-Bild eher hell und luftig oder dunkel mit Kaffeebohnen sein?</div><span class="hinweis">Beide Varianten liegen als Vorschau im Ordner „entwurf“.</span></div>
+        </article>
+        <article class="karte wartet">
+          <div class="karte-kopf"><button class="titel" type="button">Steuer-Export als CSV</button><button class="ikon auf" type="button">↗</button><button class="ikon zu" type="button">×</button></div>
+          <div class="zeile"><span class="status rot">Wartet auf dich</span><span>seit 11 Min</span><span>· sonnet-5-5 high</span></div>
+          <div class="frage"><div class="frage-text"><strong>Rückfrage:</strong>Welches Trennzeichen soll die Datei nutzen – Semikolon oder Komma?</div><span class="hinweis">Excel auf Deutsch öffnet Semikolon direkt richtig.</span></div>
+        </article>
+        <article class="karte weich">
+          <div class="karte-kopf"><button class="titel" type="button">Rezept-App: Einkaufsliste</button><button class="ikon auf" type="button">↗</button><button class="ikon zu" type="button">×</button></div>
+          <div class="zeile"><span class="status gelb">Rückfrage</span><span>seit 23 Min</span><span>· fable-5-2 max</span></div>
+          <div class="frage"><div class="frage-text"><strong>Rückfrage:</strong>Sollen gleiche Zutaten aus mehreren Rezepten automatisch zusammengefasst werden?</div></div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="punkt gruen"></span>Arbeiten <span class="anzahl">4</span></h2>
+      <div class="liste">
+        <article class="karte arbeitet">
+          <div class="karte-kopf"><button class="titel" type="button">Wetter-Widget fürs Dashboard</button></div>
+          <div class="zeile"><span class="status gruen">Arbeitet</span><span>seit 8 Min</span><span class="marke grau">sunny-hopper-7c21</span><span>· opus-5-5 medium</span></div>
+          <div class="plan"><span>Schritt 3/5 · Vorhersage für 5 Tage einbauen</span><div class="plan-balken"><span data-anteil="60%"></span></div></div>
+          <div class="aktiv"><span class="tool">Bash</span>npm test -- wetter-widget · vor 4 s</div>
+        </article>
+        <article class="karte agenten">
+          <div class="karte-kopf"><button class="titel" type="button">Newsletter-Vorlage Dezember</button><span class="agentenzahl"><span class="raute an">◆</span><span>3</span></span></div>
+          <div class="zeile"><span class="status violett">Agenten laufen</span><span>Chat selbst ruht</span><span class="marke blau">Zum Prüfen</span><span>· fable-5-2 max</span></div>
+          <div class="aktiv">Drei Entwürfe werden parallel geschrieben und verglichen</div>
+          <details class="agenten-liste" open><summary>3 Agenten</summary>
+            <div class="agent"><span class="typ">wf</span><span class="beschr">entwurf:winterlich — Write</span><span class="wann">vor 6 s</span></div>
+            <div class="agent"><span class="typ">wf</span><span class="beschr">entwurf:schlicht — Edit</span><span class="wann">vor 9 s</span></div>
+            <div class="agent"><span class="typ">wf</span><span class="beschr">entwurf:verspielt — Read</span><span class="wann">vor 2 s</span></div>
+          </details>
+        </article>
+        <article class="karte arbeitet">
+          <div class="karte-kopf"><button class="titel" type="button">Bug: Login-Button reagiert nicht</button></div>
+          <div class="zeile"><span class="status gruen">Arbeitet</span><span>seit 2 Min</span><span class="marke grau">brave-turing-a90e</span><span>· sonnet-5-5 high</span></div>
+          <div class="plan"><span>Schritt 4/4 · Fix im Browser prüfen</span><div class="plan-balken"><span data-anteil="90%"></span></div></div>
+          <div class="aktiv"><span class="tool">Edit</span>src/login/LoginButton.tsx · vor 1 s</div>
+        </article>
+        <article class="karte agenten">
+          <div class="karte-kopf"><button class="titel" type="button">Urlaubsfotos nach Datum sortieren</button><span class="agentenzahl"><span class="raute an">◆</span><span>2</span></span></div>
+          <div class="zeile"><span class="status violett">Agenten laufen</span><span>Chat selbst ruht</span><span>· haiku-5-5</span></div>
+          <div class="aktiv">1.284 Fotos gelesen, Duplikate werden gesucht</div>
+        </article>
+      </div>
+    </section>
+
+    <details class="bereich-ruhig" open>
+      <summary><span class="punkt grau"></span>Ruhig <span class="anzahl">5</span></summary>
+      <div class="liste kompakt">
+        <div class="ruhig-zeile"><button class="titel" type="button">Geburtstagseinladung für Oma</button><span class="rest">Fertig · Karte als PDF gespeichert</span><span class="wann">vor 12 Min</span></div>
+        <div class="ruhig-zeile"><button class="titel" type="button">Python: Excel-Tabellen zusammenführen</button><span class="rest">Skript läuft, 3 Dateien zusammengeführt</span><span class="wann">vor 25 Min</span></div>
+        <div class="ruhig-zeile"><button class="titel" type="button">Trainingsplan Halbmarathon</button><span class="rest">12-Wochen-Plan als Tabelle erstellt</span><span class="wann">vor 1 Std</span></div>
+        <div class="ruhig-zeile"><button class="titel" type="button">Portfolio-Website umbauen</button><span class="rest">Zum Prüfen · Dunkles Design fertig</span><span class="wann">vor 2 Std</span></div>
+        <div class="ruhig-zeile"><button class="titel" type="button">Englisch-Vokabeltrainer</button><span class="rest">200 Karten importiert</span><span class="wann">vor 3 Std</span></div>
+      </div>
+    </details>
+  </main>
+
+  <script src="demo.js"></script>
+  <script src="kaempfer.js"></script>
+</body>
+</html>

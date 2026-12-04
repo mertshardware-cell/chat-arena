@@ -1,0 +1,339 @@
+/* Kaempfer: Strichmaennchen, die ueber die Chat-Karten laufen, sie und einander mit Anime-Attacken "angreifen".
+   Liegt als eigene Ebene ueber der Seite und faengt keine Klicks ab (ausser auf den Figuren selbst).
+   Bewegung kommt aus kaempfer.js (Web Animations auf translate/scale/rotate/opacity = Grafikkarte),
+   nicht aus CSS-Animationen. Bewusst keine Filter auf den Figuren: die muessten bei jeder Pose neu gerechnet werden. */
+
+.kf-ebene {
+  position: fixed; inset: 0; z-index: 6; overflow: hidden; pointer-events: none;
+  color: var(--titel);
+  --klinge: #8d94a8; --klinge-rand: #5c6274;
+}
+@media (prefers-color-scheme: dark) {
+  .kf-ebene { --klinge: #e3e7f0; --klinge-rand: #8b90a0; }
+}
+/* Hintere Ebene: liegt ueber dem Seitenhintergrund, aber unter den Karten (main wird dafuer eine eigene Ebene) */
+.kf-hinten { z-index: 0; }
+body.kf-an main { position: relative; z-index: 1; }
+.kf-tief { opacity: .72; }
+.kf-tief .kf-kopf { display: none; }
+
+.kf-figur {
+  position: absolute; left: 0; top: 0; width: 48px; height: 64px;
+  pointer-events: auto; cursor: pointer; will-change: translate;
+}
+.kf-figur { transform-origin: 24px 62px; }
+.kf-figur svg { display: block; overflow: visible; transform-origin: 24px 62px; }
+.kf-figur line, .kf-figur circle { stroke: currentColor; stroke-width: 3; stroke-linecap: round; fill: none; }
+.kf-figur circle { fill: var(--karte); }
+.kf-figur .kf-band { stroke: var(--band); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.kf-klon { pointer-events: none; opacity: .8; }
+
+/* Waffen: auf dem Ruecken, solange nicht gezogen */
+.kf-heft { stroke: var(--band); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.kf-klinge { fill: var(--klinge); stroke: var(--klinge-rand); stroke-width: 1; stroke-linejoin: round; }
+.kf-klinge.kf-duenn { fill: none; stroke: var(--klinge); stroke-width: 2.2; stroke-linecap: round; }
+.kf-klinge.kf-dick { fill: none; stroke: var(--klinge); stroke-width: 5; stroke-linecap: round; }
+.kf-klinge.kf-eisig { stroke: #6fd3ff; }
+.kf-klinge.kf-zahn { stroke-linejoin: miter; }
+.kf-griff { display: none; }
+.kf-gezogen .kf-griff { display: inline; }
+.kf-gezogen .kf-ruecken { display: none; }
+.kf-ohne-klinge .kf-griff .kf-klinge { display: none; }
+/* Bankai: Stirnband und Klinge leuchten in der eigenen Farbe */
+.kf-bankai .kf-klinge { stroke: var(--band); fill: #16141b; }
+.kf-bankai .kf-band { stroke-width: 3.6; }
+.kf-bankai .kf-lv { color: #fff; background: var(--band); }
+
+/* Level und Lebensbalken ueber dem Kopf (Balken erst nach dem ersten Treffer) */
+.kf-kopf {
+  position: absolute; left: 50%; top: -15px; translate: -50% 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.kf-lv {
+  font: 700 9px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap;
+  padding: 1px 4px; border-radius: 6px; color: var(--band);
+  background: color-mix(in srgb, var(--karte) 82%, transparent);
+}
+.kf-hp { width: 28px; height: 4px; border-radius: 3px; overflow: hidden; background: rgb(0 0 0 / .45); opacity: 0; }
+.kf-hp.zeigen { opacity: 1; }
+.kf-hp span { display: block; height: 100%; width: 100%; background: var(--band); }
+.kf-klon .kf-kopf { display: none; }
+
+.kf-fx { position: absolute; pointer-events: none; }
+
+.kf-knall {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 16%, var(--f) 38%, transparent 68%);
+}
+.kf-funke { width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--f); }
+.kf-kugel {
+  width: 26px; height: 26px; margin: -13px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 20%, var(--f) 48%, transparent 70%);
+}
+.kf-wirbel {
+  background: conic-gradient(#fff, var(--f), #fff, var(--f), #fff, var(--f), #fff);
+  mask: radial-gradient(circle, #000 55%, transparent 72%);
+}
+.kf-strahl {
+  border-radius: 999px; transform-origin: 0 50%;
+  background: linear-gradient(transparent, var(--f) 22%, #fff 42% 58%, var(--f) 78%, transparent);
+}
+.kf-sichel {
+  width: 22px; height: 64px; margin: -32px -11px; border-radius: 50%;
+  border-right: 9px solid #ff3b5c; box-shadow: 3px 0 0 -1px #fff;
+}
+.kf-sichel.kf-schwarz { border-right-color: #0b0a10; box-shadow: 4px 0 0 0 #ff3b5c; }
+.kf-schnitt {
+  width: 130px; height: 4px; margin: -2px -65px; border-radius: 4px;
+  background: linear-gradient(90deg, transparent, #fff 35%, var(--f, #ff3b5c) 65%, transparent);
+}
+.kf-licht { inset: 0; background: #fff; }
+.kf-ring { border-radius: 50%; border: 3px solid var(--f); }
+.kf-staub { width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: color-mix(in srgb, var(--grau) 55%, transparent); }
+.kf-tempo { width: 34px; height: 2px; margin: -1px -17px; border-radius: 2px; background: color-mix(in srgb, currentColor 55%, transparent); }
+.kf-bogen { border-radius: 50%; border: 3px solid transparent; border-top-color: var(--f); border-right-color: color-mix(in srgb, var(--f) 40%, transparent); }
+.kf-aura {
+  position: absolute; left: 2px; top: 2px; width: 44px; height: 62px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse, transparent 35%, color-mix(in srgb, var(--f) 55%, transparent) 62%, transparent 72%);
+}
+.kf-glied {
+  width: 13px; height: 7px; margin: -3.5px -6.5px;
+  clip-path: polygon(0 50%, 35% 0, 100% 50%, 35% 100%);
+  background: linear-gradient(var(--klinge), var(--klinge-rand));
+}
+.kf-glied.kf-knochen { width: 18px; height: 10px; margin: -5px -9px; background: linear-gradient(#f4ecd8, #b8a98a); }
+.kf-zeichnung .kf-lang { stroke: var(--klinge); stroke-width: 2.4; stroke-linecap: round; }
+
+/* Bleach */
+.kf-bluete { width: 5px; height: 9px; margin: -4px -2px; border-radius: 60% 0 60% 0; background: #ff9ecb; }
+.kf-sarg {
+  width: 64px; height: 100px; margin: -100px -32px 0; transform-origin: 50% 100%;
+  background: linear-gradient(#0b0a10, #1a1026); border: 1px solid #8a3cff; border-radius: 2px;
+}
+.kf-dorn {
+  width: 120px; height: 3px; margin: -1.5px -60px; transform-origin: 0 50%;
+  background: linear-gradient(90deg, #0b0a10, #8a3cff 80%, #fff);
+}
+.kf-eis {
+  width: 14px; height: 46px; margin: -46px -7px 0; transform-origin: 50% 100%;
+  clip-path: polygon(50% 0, 100% 68%, 50% 100%, 0 68%);
+  background: linear-gradient(100deg, #fff, #9fe3ff 45%, #4db8ff);
+}
+
+.kf-zeichnung { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kf-zeichnung polyline { fill: none; stroke: #d6efff; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.kf-zeichnung .kf-arm { stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.kf-zeichnung .kf-faust { fill: currentColor; }
+
+.kf-ruf, .kf-schaden {
+  position: absolute; pointer-events: none; white-space: nowrap; transform: translateX(-50%);
+  font: italic 900 17px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: .02em; color: #fff;
+  -webkit-text-stroke: 4px #6a0dd1; paint-order: stroke fill;
+}
+.kf-ruf.leise { font-size: 12px; font-weight: 700; -webkit-text-stroke-width: 3px; }
+.kf-ruf.rot { -webkit-text-stroke-color: #c62828; font-size: 20px; }
+.kf-ruf.gold { -webkit-text-stroke-color: #9a5b00; color: #ffe27a; }
+.kf-schaden { font-size: 14px; color: #ffd23f; -webkit-text-stroke: 3px #7a1f00; }
+
+/* Schalter im Kopf: etwas deutlicher als die anderen */
+.kf-schalter { font-weight: 600; color: var(--titel); }
+
+/* ===== Outfits (Haare, Kleidung, Maentel) ===== */
+.kf-figur { --haar: currentColor; --mantel: #16141b; --torso: currentColor; --gurt: #1d1b22; --auge: #ff2d2d; }
+.kf-haar { fill: var(--haar); stroke: currentColor; stroke-width: .8; stroke-linejoin: round; transition: fill .4s; }
+.kf-torso { fill: var(--torso); stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.kf-kragen { fill: none; stroke: #f4f4f8; stroke-width: 1.4; stroke-linecap: round; }
+.kf-gurt { fill: none; stroke: var(--gurt); stroke-width: 2; stroke-linecap: round; }
+.kf-ruestung { fill: #f4f4f8; stroke: #d9b13b; stroke-width: 1; }
+.kf-schulter { fill: #1d1b22; }
+.kf-mantelstoff { fill: var(--mantel); stroke: currentColor; stroke-width: .8; stroke-linejoin: round; }
+.kf-wappen { fill: #f4f4f8; stroke: #2f6b3a; stroke-width: .6; }
+.kf-wolke { fill: #e0262b; stroke: #f4f4f8; stroke-width: .6; }
+.kf-geraet { fill: #8d94a8; stroke: currentColor; stroke-width: .6; }
+.kf-klinge.kf-schattig { stroke: #8a3cff; }
+.kf-platte { fill: #c9ced8; stroke: currentColor; stroke-width: .6; }
+.kf-schal { fill: none; stroke: #e8edf5; stroke-width: 2.6; stroke-linecap: round; }
+.kf-figur .kf-auge { fill: var(--auge); stroke: none; }
+.kf-auge-glueht .kf-auge { r: 2.6px; }
+.kf-maske { fill: #f4f4f8; stroke: #16141b; stroke-width: .8; display: none; }
+.kf-maskenstreif { fill: none; stroke: #e33b3b; stroke-width: 1.2; display: none; }
+.kf-maske-auf .kf-maske, .kf-maske-auf .kf-maskenstreif { display: inline; }
+.kf-rot line, .kf-rot circle { stroke: #ff2d2d; }
+
+/* ===== Verwandlungen ===== */
+.kf-formteil { display: none; }
+.kf-form .kf-formteil { display: inline; }
+.kf-form .kf-lv { color: #fff; background: var(--band); }
+.kf-fluegel { fill: var(--fluegel, #bfefff); stroke: #4db8ff; stroke-width: .8; opacity: .92; }
+.kf-susanoo path { fill: color-mix(in srgb, var(--susanoo, #9b4dff) 32%, transparent); stroke: color-mix(in srgb, var(--susanoo, #9b4dff) 60%, #fff); stroke-width: 1.2; }
+.kf-susanoo .kf-rippe { fill: none; }
+.kf-fuchs { fill: color-mix(in srgb, #ffb020 72%, transparent); stroke: #ff8a1f; stroke-width: .8; }
+.kf-tensa { fill: #0b0a10; stroke: #ff3b5c; stroke-width: .7; }
+.kf-titan line { stroke: #b0705a; }
+.kf-titan .kf-kopfkreis { fill: #c98a6b; }
+.kf-titan .kf-torso { fill: #c98a6b; stroke: #8a4a35; }
+.kf-titan .kf-haar { fill: #3a2a1a; }
+.kf-titan .kf-mantel, .kf-titan .kf-ruecken, .kf-titan .kf-griff, .kf-titan .kf-gurt { display: none; }
+
+/* ===== Effekte, die das Fenster nutzen ===== */
+.kf-blende { inset: 0; z-index: -1; }
+.kf-speed {
+  width: 560px; height: 560px; margin: -280px; border-radius: 50%;
+  background: repeating-conic-gradient(var(--f) 0 1.2deg, transparent 1.2deg 9deg);
+  mask: radial-gradient(circle, transparent 20%, #000 55%, transparent 72%);
+}
+.kf-riss { width: 80px; height: 80px; margin: -40px; }
+.kf-riss svg { display: block; overflow: visible; }
+.kf-riss path {
+  fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 0 rgb(0 0 0 / .6));
+}
+.kf-dampf { width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / .8), rgb(220 220 230 / 0) 70%); }
+.kf-flamme {
+  width: 16px; height: 30px; margin: -30px -8px 0; transform-origin: 50% 100%;
+  border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse at 50% 80%, #fff 0 12%, var(--f) 40%, #1a0004 85%);
+}
+.kf-banner {
+  position: absolute; left: 0; right: 0; top: 38%; z-index: 4; padding: 14px 0;
+  text-align: center; pointer-events: none; white-space: nowrap;
+  font: italic 900 40px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: .03em;
+  color: #fff; -webkit-text-stroke: 6px var(--f); paint-order: stroke fill; text-shadow: 0 0 24px var(--f);
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / .55) 20% 80%, transparent);
+}
+.kf-system {
+  position: absolute; translate: -50% 0; z-index: 4; pointer-events: none; white-space: nowrap; transform-origin: 50% 0;
+  padding: 6px 12px; font: 600 12px/1.2 Consolas, "Segoe UI", monospace; color: #cfe8ff;
+  background: rgb(8 16 32 / .9); border: 1px solid #4db8ff; border-radius: 4px;
+  box-shadow: 0 0 14px rgb(77 184 255 / .5), inset 0 0 10px rgb(77 184 255 / .25);
+}
+.kf-ende {
+  z-index: 5; background: #000; color: #fff; text-align: center; padding: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  font: italic 900 24px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+.kf-ende div { -webkit-text-stroke: 1px #ff2d2d; text-shadow: 0 0 18px #ff2d2d; }
+.kf-ende small { font: 600 12px/1.3 "Segoe UI", system-ui, sans-serif; opacity: .7; }
+
+/* ===== Attacken ===== */
+.kf-zeichnung.kf-goldblitz polyline { stroke: #ffe27a; stroke-width: 3; }
+.kf-zeichnung .kf-seil { stroke: #d8dce6; stroke-width: 1.2; }
+.kf-wandklinge { width: 6px; height: 34px; margin: -17px -3px; clip-path: polygon(50% 0, 100% 80%, 50% 100%, 0 80%); background: linear-gradient(#fff, #ff9ecb); }
+.kf-eissaeule {
+  width: 46px; height: 130px; margin: -130px -23px 0; transform-origin: 50% 100%;
+  clip-path: polygon(50% 0, 72% 30%, 100% 100%, 0 100%, 28% 30%);
+  background: linear-gradient(100deg, #fff, #9fe3ff 45%, #3a9be0);
+}
+.kf-kugel.kf-shuriken {
+  width: 44px; height: 44px; margin: -22px; mask: none;
+  background: conic-gradient(#fff 0 7%, transparent 7% 25%, #fff 25% 32%, transparent 32% 50%, #fff 50% 57%, transparent 57% 75%, #fff 75% 82%, transparent 82%),
+    radial-gradient(circle, #fff 0 18%, #7fd4ff 32%, transparent 48%);
+}
+.kf-kuppel { border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / .9) 0 30%, #bfe6ff 55%, rgb(127 212 255 / .3) 68%, transparent 71%); }
+.kf-kroete { width: 150px; height: 92px; margin: -92px -75px 0; transform-origin: 50% 100%; }
+.kf-kroete svg { display: block; }
+.kr-koerper { fill: #e0782a; stroke: #6b3410; stroke-width: 2; }
+.kr-bauch { fill: #f3c9a0; }
+.kr-auge { fill: #ffe9a8; stroke: #6b3410; stroke-width: 2; }
+.kr-pupille { fill: #1d1b22; }
+.kr-mund { fill: none; stroke: #6b3410; stroke-width: 2.4; }
+.kr-umhang { fill: #3a5bd7; stroke: #1d2f75; stroke-width: 1.5; }
+.kf-tsukuyomi { inset: 0; z-index: -1; background: radial-gradient(circle at 50% 30%, rgb(110 0 14 / .8), rgb(18 0 2 / .9) 70%); }
+.kf-mond {
+  position: absolute; left: 50%; top: 18%; width: 110px; height: 110px; margin-left: -55px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #ff5a5a, #b80010 70%); box-shadow: 0 0 40px #ff2d2d;
+}
+.kf-feuerball { border-radius: 50%; background: radial-gradient(circle, #fff 0 14%, #ffd23f 30%, #ff8a1f 52%, #c62828 68%, transparent 72%); }
+.kf-kugel.kf-genki { width: 30px; height: 30px; margin: -15px; background: radial-gradient(circle, #fff 0 25%, #bfe6ff 45%, #4db8ff 62%, transparent 72%); box-shadow: 0 0 30px #7fd4ff; border-radius: 50%; }
+.kf-drehring { border-radius: 50%; border: 3px dashed #fff; border-left-color: transparent; }
+.kf-speer { width: 26px; height: 4px; margin: -2px -13px; border-radius: 2px; background: linear-gradient(90deg, #6b4a2b, #ffb020 70%, #fff); }
+.kf-welle { width: 60px; height: 14px; margin: -14px -30px 0; border-radius: 50% 50% 0 0; border: 3px solid #ffb020; border-bottom: 0; }
+.kf-schattenkreis { width: 70px; height: 70px; margin: -35px; border-radius: 50%; background: radial-gradient(circle, #05000c 0 45%, #8a3cff 60%, transparent 72%); }
+.kf-verzerrung { border-radius: 50%; border: 2px solid #8a3cff; box-shadow: 0 0 0 6px rgb(138 60 255 / .25), inset 0 0 22px #8a3cff; }
+/* Beschworene Helfer (Schattensoldaten, Ritter) */
+.kf-helfer { pointer-events: none; }
+.kf-schatten { --auge: #c08cff; color: #3b1f6b; }
+.kf-schatten .kf-kopfkreis { fill: #120a20; }
+.kf-busch { fill: #ff2d2d; }
+.kf-ritterschwert { fill: none; stroke: #ff2d2d; stroke-width: 2.4; stroke-linecap: round; }
+.kf-ritter line { stroke: #4b5068; }
+
+/* ===== Endgegner ===== */
+.kf-boss { position: absolute; left: 0; top: 0; z-index: 1; width: 60px; height: 78px; transform-origin: 30px 76px; pointer-events: none; }
+.kf-boss::before {
+  content: ""; position: absolute; inset: -8px -14px 0; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgb(255 45 45 / .3), transparent 65%);
+}
+.kf-boss svg { position: relative; display: block; overflow: visible; transform-origin: 30px 76px; }
+.kb-umhang { fill: #12060a; stroke: #ff2d2d; stroke-width: .6; }
+.kb-glied { fill: none; stroke: #0b0a10; stroke-width: 4; stroke-linecap: round; }
+.kb-torso { fill: #1a0d12; stroke: #ff2d2d; stroke-width: .7; }
+.kb-schulter, .kb-horn { fill: #2a1218; stroke: #ff2d2d; stroke-width: .6; }
+.kb-kern, .kb-auge { fill: #ff2d2d; }
+.kb-kopf, .kb-faust { fill: #0b0a10; stroke: #ff2d2d; stroke-width: .8; }
+.kb-griff { fill: none; stroke: #ff2d2d; stroke-width: 1.4; stroke-linecap: round; }
+.kb-klinge { fill: #0b0a10; stroke: #ff2d2d; stroke-width: .9; stroke-linejoin: round; }
+.kb-glueht .kb-auge { fill: #fff; }
+.kf-ruf.boss { font-size: 22px; color: #ff2d2d; -webkit-text-stroke: 4px #000; }
+.kf-riesenfaust {
+  width: 130px; height: 120px; margin: -112px -65px 0; border-radius: 38% 38% 30% 30%;
+  border: 3px solid #ff2d2d; box-shadow: 0 0 30px rgb(255 45 45 / .5);
+  background: repeating-linear-gradient(90deg, #1a0d12 0 30px, #ff2d2d 30px 32px) top / 100% 38% no-repeat, #12060a;
+}
+.kf-schattenhand { width: 90px; height: 99px; margin: -99px -45px 0; transform-origin: 50% 100%; }
+.kf-schattenhand svg { display: block; }
+.kf-schattenhand path { fill: #05000c; stroke: #8a3cff; stroke-width: 1.5; stroke-linejoin: round; }
+.kf-meteor {
+  width: 34px; height: 34px; margin: -17px; border-radius: 50%;
+  background: radial-gradient(circle at 62% 50%, #fff 0 10%, #ffb020 25%, #ff3b1f 45%, #3a0a00 68%, transparent 72%);
+  box-shadow: -14px 0 22px rgb(255 90 31 / .7);
+}
+.kf-schnitt.kf-riesig { height: 10px; margin-top: -5px; box-shadow: 0 0 18px #ff2d2d; --f: #ff2d2d; }
+.kf-blut { width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #a5000f; }
+.kf-fleck { width: 34px; height: 8px; margin: -4px -17px; border-radius: 50%; background: radial-gradient(ellipse, #8b000c 0 50%, rgb(139 0 12 / .5) 65%, transparent 72%); }
+.kf-stueck { width: 3px; height: 13px; margin: -6.5px -1.5px; border-radius: 2px; background: currentColor; }
+.kf-asche { width: 4px; height: 4px; margin: -2px; border-radius: 1px; background: #3a3540; }
+.kf-haelfte { opacity: 1; }
+
+/* ===== Zerstoerte Chats ===== */
+.kf-mal {
+  position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(20 10 10 / .85) 0 18%, rgb(60 30 20 / .55) 40%, transparent 68%);
+}
+.kf-mal::after {
+  content: ""; position: absolute; inset: -25%;
+  background: conic-gradient(transparent 0 8%, rgb(0 0 0 / .6) 8% 9%, transparent 9% 30%, rgb(0 0 0 / .6) 30% 31%, transparent 31% 55%, rgb(0 0 0 / .6) 55% 56%, transparent 56% 80%, rgb(0 0 0 / .6) 80% 81%, transparent 81%);
+  mask: radial-gradient(circle, #000 25%, transparent 70%);
+}
+.kf-mal.kf-brand { background: radial-gradient(circle, #ffb020 0 6%, rgb(40 12 0 / .9) 16%, rgb(60 20 0 / .5) 42%, transparent 68%); }
+.kf-mal.kf-krater { width: 90px; height: 90px; margin: -45px; }
+.kf-scherbe { position: absolute !important; margin: 0 !important; box-sizing: border-box; pointer-events: none; z-index: 1; }
+
+/* Kill-Knopf */
+.kf-kill {
+  font: 700 12px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .03em; padding: 4px 10px; cursor: pointer;
+  border-radius: 999px; border: 1px solid #c62828; background: #c62828; color: #fff;
+}
+.kf-kill:hover { background: #e53935; box-shadow: 0 0 12px rgb(229 57 53 / .6); }
+.kf-kill:disabled { opacity: .5; cursor: default; box-shadow: none; }
+
+/* ===== Figuren 11-31 ===== */
+.kf-figur:not(.kf-titan) .kf-kopfkreis { fill: var(--haut, var(--karte)); }
+.kf-tasche { fill: color-mix(in srgb, var(--torso) 70%, #000); stroke: none; }
+.kf-kuerbis { fill: #c9a26b; stroke: #6b4a2b; stroke-width: .8; }
+.kf-eiskreis { width: 120px; height: 120px; margin: -60px; border-radius: 50%; border: 3px solid #e8f8ff; box-shadow: 0 0 16px #9fe3ff, inset 0 0 16px #9fe3ff; }
+.kf-lanze {
+  width: 54px; height: 6px; margin: -3px -27px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--f) 30%, #fff 60%, var(--f));
+  box-shadow: 0 0 10px var(--f); clip-path: polygon(0 50%, 15% 0, 100% 50%, 15% 100%);
+}
+.kf-kamui {
+  width: 60px; height: 60px; margin: -30px; border-radius: 50%;
+  background: conic-gradient(#05000c, #3a3540, #05000c, #3a3540, #05000c, #3a3540, #05000c);
+  mask: radial-gradient(circle, #000 50%, transparent 70%);
+}
+.kf-sandsarg { width: 46px; height: 70px; margin: -70px -23px 0; transform-origin: 50% 100%; border-radius: 40% 40% 10% 10%; background: linear-gradient(160deg, #e6c47a, #a8823e); box-shadow: inset 0 0 0 2px #7a5a2a; }
+.kf-ring.kf-shinra { border-width: 6px; border-color: #fff; box-shadow: 0 0 30px #fff, inset 0 0 30px rgb(255 255 255 / .6); }
+.kf-schwarzkugel { width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #3a3540, #05000c 60%); box-shadow: 0 0 20px rgb(0 0 0 / .8); }
+.kf-kugel.kf-todesball { background: radial-gradient(circle, #fff 0 18%, #ffd23f 35%, #ff5a1f 55%, #8b0000 68%, transparent 72%); box-shadow: 0 0 30px #ff5a1f; }
+.kf-scheibe { width: 36px; height: 10px; margin: -5px -18px; border-radius: 50%; background: radial-gradient(ellipse, #fff 0 30%, #ffe27a 55%, transparent 72%); box-shadow: 0 0 10px #ffd23f; }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Chats – Chat-Arena</title>
+  <link id="favicon" rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="kaempfer.css">
+</head>
+<body class="erststart">
+  <header class="kopf">
+    <div class="kopf-zeile">
+      <span class="marke-titel">
+        <span class="logo" id="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17">
+            <path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h8A2.5 2.5 0 0 1 16.5 6v4.5A2.5 2.5 0 0 1 14 13H8.5L5 16v-3.2A2.5 2.5 0 0 1 3.5 10.5z" fill="#fff"/>
+            <path d="M19 8.2a2.3 2.3 0 0 1 1.5 2.1v4.4a2.5 2.5 0 0 1-2.5 2.5h-.3v2.6L14.5 17h-3.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+          </svg>
+        </span>
+        <h1>Chats</h1>
+        <span class="ansicht" role="group" aria-label="Ansicht">
+          <button type="button" id="ansicht-liste" aria-pressed="true">Liste</button>
+          <button type="button" id="ansicht-map" aria-pressed="false">Mind-Map</button>
+        </span>
+      </span>
+      <div class="zaehler" id="zaehler" aria-live="polite"></div>
+    </div>
+    <div class="kopf-zeile klein">
+      <span><span class="herz" id="herz" aria-hidden="true"></span><span id="stand">Lade …</span></span>
+      <span class="kopf-aktionen">
+        <label class="schalter kf-schalter" title="Kämpfer an/aus – Strichmännchen, die die Chats mit Anime-Attacken angreifen (Taste K)"><input type="checkbox" class="kipp" id="kaempfer"> ⚔ Kämpfer</label>
+        <button type="button" class="kf-kill" id="kaempfer-kill" title="Ruft einen übermächtigen Endgegner, der alle Kämpfer in einer Minute auslöscht. Danach sind die Kämpfer aus.">☠ Kill</button>
+        <label class="schalter"><input type="checkbox" class="kipp" id="hinweise"> Hinweis bei neuer Rückfrage</label>
+        <button type="button" class="link" id="beenden" title="Server der Chat-Übersicht beenden">Beenden</button>
+      </span>
+    </div>
+  </header>
+
+  <div class="stoerung" id="stoerung" hidden>Server nicht erreichbar – läuft die Chat-Übersicht noch?</div>
+
+  <main>
+    <section id="bereich-warten" hidden>
+      <h2><span class="punkt rot"></span>Braucht dich <span class="anzahl" id="anz-warten"></span></h2>
+      <div class="liste" id="liste-warten"></div>
+    </section>
+
+    <section id="bereich-arbeit">
+      <h2><span class="punkt gruen" id="punkt-arbeit"></span>Arbeiten <span class="anzahl" id="anz-arbeit"></span></h2>
+      <div class="liste" id="liste-arbeit">
+        <div class="skelett" aria-hidden="true"></div>
+        <div class="skelett" aria-hidden="true"></div>
+        <div class="skelett" aria-hidden="true"></div>
+      </div>
+      <p class="leer" id="leer-arbeit" hidden>Gerade arbeitet kein Chat.</p>
+    </section>
+
+    <details class="bereich-ruhig" id="bereich-ruhig" data-key="ruhig">
+      <summary><span class="punkt grau"></span>Ruhig <span class="anzahl" id="anz-ruhig"></span></summary>
+      <div class="liste kompakt" id="liste-ruhig"></div>
+    </details>
+  </main>
+
+  <section class="mindmap" id="mindmap" aria-label="Mind-Map: wie Chats, Workflows und Agenten zusammenhängen" hidden>
+    <div class="mm-buehne" id="mm-buehne">
+      <svg class="mm-linien" id="mm-linien" width="1" height="1" aria-hidden="true"></svg>
+    </div>
+    <div class="mm-leiste">
+      <button type="button" class="ikon" data-mm="raus" title="Verkleinern" aria-label="Verkleinern">−</button>
+      <button type="button" class="ikon" data-mm="rein" title="Vergrößern" aria-label="Vergrößern">+</button>
+      <button type="button" class="ikon mm-breit" id="mm-passen" data-mm="passen" title="Alles einpassen und wieder mitlaufen lassen">Einpassen</button>
+      <label class="schalter"><input type="checkbox" class="kipp" id="mm-ruhig"> Ruhige Chats zeigen</label>
+    </div>
+    <div class="mm-legende" aria-hidden="true">
+      <span class="z-wartet">Wartet auf dich</span>
+      <span class="z-weich">Rückfrage</span>
+      <span class="z-arbeitet">Arbeitet</span>
+      <span class="z-agenten">Agenten</span>
+      <span class="z-ruhig">Ruhig</span>
+      <span class="mm-tipp">Klick: Details · Doppelklick: Chat öffnen · Ziehen/Mausrad: verschieben/zoomen</span>
+    </div>
+    <p class="leer mm-leer" id="mm-leer" hidden>Kein Chat zu zeigen.</p>
+    <aside class="mm-panel" id="mm-panel" hidden></aside>
+  </section>
+
+  <script src="app.js"></script>
+  <script src="mindmap.js"></script>
+  <script src="kaempfer.js"></script>
+</body>
+</html>
