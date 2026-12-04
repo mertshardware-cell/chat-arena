@@ -25,4 +25,5 @@ window.KAEMPFER_OPTIONEN = {
 const frage = new URLSearchParams(location.search);
 if (frage.has("anzahl")) window.KAEMPFER_OPTIONEN.anzahl = Math.max(1, +frage.get("anzahl") || 8);
 if (frage.has("typen")) window.KAEMPFER_OPTIONEN.typen = frage.get("typen").split(",").map((t) => t.trim()).filter(Boolean);
+if (frage.has("attacke")) window.KAEMPFER_OPTIONEN.attacken = frage.get("attacke").split(",").map((t) => t.trim()).filter(Boolean);
 if (frage.has("level")) window.KAEMPFER_OPTIONEN.startLevel = Math.max(1, +frage.get("level") || 1);

@@ -57,11 +57,16 @@ All-out-Fight (gut für Screenshots und Videos).
 Schalter **⚔ Kämpfer** oben rechts oder Taste **K**.
 
 - **31 Figuren** mit eigenen Outfits aus SVG-Teilen (Haare, Mäntel, Uniformen, Schwerter, Masken), rund
-  **60 Attacken** – von Senbonzakura über Amaterasu und Shinra Tensei bis Final Flash, 3D-Manöver und Arise.
+  **75 Attacken** – von Senbonzakura über Amaterasu und Shinra Tensei bis Final Flash, 3D-Manöver und Arise.
 - **Verwandlungen** ab Level 2 (Bankai, Bijū-Modus, Susanoo, Super-Saiyajin, Titan, …) und **Beschwörungen**
   (Kröte, Schattensoldaten, Ritter).
 - **Aufstellung:** im Kopf „N Kämpfer“ (1–15) wählen, oder über „＋ Kämpfer wählen …“ gezielt eine Figur (nach
   Serie sortiert) dazuholen bzw. eine laufende entfernen. Wirkt sofort und wird gemerkt.
+- **Fesseln und Duelle:** Bakudō-Lichtstäbe, Eisblock, Schattenfesseln, Totsuka-Siegel, Heranziehen, Urschrei und
+  Mordlust (alle erstarren vor Angst). Beim **Strahlenduell** drücken zwei Strahlen gegeneinander, der Verlierer wird
+  überrollt. Dazu Ultimates wie Finale Explosion, Supernova, Gran Rey Cero und Levis Drehangriff.
+- **Passive Fähigkeiten:** Regeneration (Piccolo, Tsunade, Titanen), Konter nach einem Block (Byakuya, Aizen, Kenpachi,
+  Levi, …), Gaaras Sandschild.
 - Lebensbalken, Ausweichen, Blocken, K.O., **Level** (bleiben im localStorage).
 - Zwei Ebenen: vor und hinter den Karten.
 - Das Fenster darf leiden: Beben, Blitze, Glasrisse, Brandflecken auf den Chats, Chats zerspringen in Scherben
@@ -71,11 +76,12 @@ Schalter **⚔ Kämpfer** oben rechts oder Taste **K**.
 - **☠ Kill:** ruft einen übermächtigen Endgegner, der alle Kämpfer in unter einer Minute auslöscht und die Seite
   zerlegt. Danach sind die Kämpfer aus, bis du sie wieder einschaltest.
 
-Demo per Adresse steuern: `demo.html?anzahl=12`, `demo.html?typen=goku,vegeta,ichigo`, `demo.html?level=5`
-(Namen siehe `TYPEN` in `public/kaempfer.js`).
+Demo per Adresse steuern: `demo.html?anzahl=12`, `demo.html?typen=goku,vegeta,ichigo`, `demo.html?level=5`,
+nur bestimmte Attacken: `demo.html?typen=goku,vegeta&attacke=strahlDuell` (Namen siehe `TYPEN` in `public/kaempfer.js`).
 
 **Leistung:** ein einziger `requestAnimationFrame`-Takt für alles; steht komplett, wenn das Fenster minimiert
-oder verdeckt ist. Bewegung nur über translate/scale/rotate/opacity (Grafikkarte).
+oder verdeckt ist. Bewegung nur über translate/scale/rotate/opacity (Grafikkarte). Bei sehr vielen gleichzeitigen Effekten werden
+Kleinteile automatisch ausgedünnt.
 
 ## Woher die Daten kommen (nur lesen)
 
@@ -113,7 +119,7 @@ Dashboard ggf. weniger an – dann `lib/sammeln.js` anpassen.
 
 **Chat-Arena** is a small local dashboard for Claude Code on Windows. It lists all running chats, shows which
 ones are working, how many agents they run and which ones are waiting for your answer (list or mind-map view).
-On top, 31 anime-style stick figures fight across the chat cards with over-the-top effects – screen shake,
+On top, 31 anime-style stick figures (75 attacks, beam clashes, binding spells, passives) fight across the chat cards with over-the-top effects – screen shake,
 cracked glass, shattering cards – and a **☠ Kill** button summons an overpowered final boss that wipes them all
 out within a minute.
 

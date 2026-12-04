@@ -24,6 +24,7 @@
     startLevel: null,   // Zahl oder [von, bis] fuer die Demo
     beben: true,        // Seite wackelt bei grossen Treffern
     pause: [1400, 4200],
+    attacken: null,     // nur diese Attacken (zum Ausprobieren, z. B. ["strahlDuell"])
   }, window.KAEMPFER_OPTIONEN || {});
 
   const SPEICHER = "chat-arena-kaempfer";
@@ -125,13 +126,13 @@
       vars: { haar: "#ff8a1f", mantel: "#16141b", torso: "#16141b" }, maske: true, formteil: "tensa",
       attacken: ["getsuga", "getsuga", "hieb", "wirbelHieb", "hollowCero", "kurohitsugi"],
       form: { vor: "BAN …", ruf: "KAI! Tensa Zangetsu!", farbe: "#ff3b5c" } },
-    { id: "byakuya", farbe: "#ff6fae", waffe: "katana", haar: "lang", mantel: "haori", torso: "shihakusho", schal: true,
+    { id: "byakuya", passiv: ["konter"], farbe: "#ff6fae", waffe: "katana", haar: "lang", mantel: "haori", torso: "shihakusho", schal: true,
       vars: { haar: "#1d1b22", mantel: "#f4f4f8", torso: "#16141b" },
-      attacken: ["senbonzakura", "senbonzakura", "byakurai", "sokatsui", "hieb", "senkei"],
+      attacken: ["senbonzakura", "senbonzakura", "byakurai", "sokatsui", "hieb", "senkei", "bakudoRikujo"],
       form: { vor: "Bankai.", ruf: "Senbonzakura Kageyoshi.", farbe: "#ff9ecb", leise: true } },
     { id: "toshiro", farbe: "#35c6e8", waffe: "eis", haar: "stachel", mantel: "haori", torso: "shihakusho", formteil: "fluegel",
       vars: { haar: "#eef4ff", mantel: "#f4f4f8", torso: "#16141b" },
-      attacken: ["hyorinmaru", "hyorinmaru", "ryusenka", "sokatsui", "hieb", "wirbelHieb"],
+      attacken: ["hyorinmaru", "hyorinmaru", "ryusenka", "sokatsui", "hieb", "wirbelHieb", "hyotenHyakkaso"],
       form: { vor: "Bankai!", ruf: "Daiguren Hyōrinmaru!", farbe: "#9fe3ff" } },
     { id: "renji", farbe: "#e33b3b", waffe: "kette", haar: "zopf", torso: "shihakusho",
       vars: { haar: "#d62d2d", torso: "#16141b" },
@@ -145,55 +146,55 @@
     { id: "uchiha", farbe: "#e0262b", haar: "lang", mantel: "wolke", auge: true, formteil: "susanoo",
       vars: { haar: "#1d1b22", mantel: "#121016", auge: "#ff2d2d" },
       attacken: ["chidori", "amaterasu", "tsukuyomi", "katon", "katon"],
-      formAttacken: ["susanooPfeil", "susanooPfeil", "amaterasu"],
+      formAttacken: ["susanooPfeil", "susanooPfeil", "amaterasu", "totsuka"],
       form: { vor: "Mangekyō …", ruf: "SUSANOO!", farbe: "#9b4dff" } },
-    { id: "goku", farbe: "#ff8a1f", haar: "goku", torso: "gi",
+    { id: "goku", strahl: "#4db8ff", farbe: "#ff8a1f", haar: "goku", torso: "gi",
       vars: { haar: "#1d1b22", torso: "#ff8a1f", gurt: "#2a5bd7" },
-      attacken: ["kamehameha", "kamehameha", "kaioken", "momentan", "genkiDama"],
-      formAttacken: ["kamehameha", "momentan"],
+      attacken: ["kamehameha", "kamehameha", "kaioken", "momentan", "genkiDama", "strahlDuell"],
+      formAttacken: ["kamehameha", "momentan", "instantKamehameha"],
       form: { vor: "Haaaaa …", ruf: "SUPER SAIYAJIN!", farbe: "#ffd23f", blitz: true, haar: "#ffd23f" } },
-    { id: "vegeta", farbe: "#2a5bd7", haar: "vegeta", torso: "anzug",
+    { id: "vegeta", strahl: "#b46cff", farbe: "#2a5bd7", haar: "vegeta", torso: "anzug",
       vars: { haar: "#1d1b22", torso: "#2a4bbf" },
-      attacken: ["galickGun", "galickGun", "finalFlash", "bigBang", "kaioken"],
+      attacken: ["galickGun", "galickGun", "finalFlash", "bigBang", "kaioken", "strahlDuell", "finaleExplosion"],
       formAttacken: ["finalFlash", "bigBang"],
       form: { vor: "Ich bin der Prinz …", ruf: "SUPER SAIYAJIN!", farbe: "#ffd23f", blitz: true, haar: "#ffd23f" } },
-    { id: "spaeher", farbe: "#3f8f4f", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
+    { id: "spaeher", passiv: ["regen"], farbe: "#3f8f4f", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
       vars: { haar: "#6b4a2b", mantel: "#2f6b3a", torso: "#8a5a3b", gurt: "#2b2118" },
       attacken: ["odm", "odm", "donnerspeer", "wirbelHieb", "hieb"],
-      formAttacken: ["titanFaust", "titanStampf", "titanFaust"], formImmer: true,
+      formAttacken: ["titanFaust", "titanStampf", "titanFaust", "urschrei"], formImmer: true,
       form: { vor: "…", ruf: "TITAN-VERWANDLUNG!", farbe: "#ffd23f", blitz: true, titan: true } },
     { id: "jaeger", farbe: "#6b4dff", waffe: "dolche", haar: "kurz", mantel: "lang", torso: "kapuze", auge: true,
       vars: { haar: "#1d1b22", mantel: "#191826", torso: "#191826", auge: "#4db8ff" },
-      attacken: ["arise", "igris", "herrscher", "dolchSturm", "schattenTausch"],
-      formAttacken: ["arise", "herrscher"],
+      attacken: ["arise", "igris", "herrscher", "dolchSturm", "schattenTausch", "schattenFesseln", "mordlust"],
+      formAttacken: ["arise", "herrscher", "schattenFesseln"],
       form: { vor: "…", ruf: "Herrscher der Schatten.", farbe: "#8a3cff", leise: true } },
     // ----- Bleach -----
-    { id: "kenpachi", farbe: "#ffd23f", waffe: "katana", haar: "wild", mantel: "haori", torso: "shihakusho",
+    { id: "kenpachi", passiv: ["konter"], farbe: "#ffd23f", waffe: "katana", haar: "wild", mantel: "haori", torso: "shihakusho",
       vars: { haar: "#1d1b22", mantel: "#f4f4f8", torso: "#16141b" },
       attacken: ["kenpachiSchlag", "kenpachiSchlag", "wirbelHieb", "hieb"],
       form: { vor: "Augenklappe ab …", ruf: "Nozarashi!", farbe: "#ffd23f", blitz: true } },
     { id: "rukia", farbe: "#bfefff", waffe: "eis", haar: "kurz", torso: "shihakusho", formteil: "fluegel",
       vars: { haar: "#1d1b22", torso: "#16141b", fluegel: "#f4fbff" },
-      attacken: ["sodeNoShirayuki", "sodeNoShirayuki", "sokatsui", "byakurai", "hieb"],
+      attacken: ["sodeNoShirayuki", "sodeNoShirayuki", "sokatsui", "byakurai", "hieb", "bakudoRikujo"],
       form: { vor: "Bankai.", ruf: "Hakka no Togame.", farbe: "#e8f8ff", leise: true } },
     { id: "urahara", farbe: "#ff3b5c", waffe: "katana", haar: "hut", mantel: "lang", torso: "shihakusho",
       vars: { haar: "#2f6b3a", mantel: "#1d1b22", torso: "#16141b" },
-      attacken: ["benihime", "benihime", "kurohitsugi", "byakurai", "sokatsui"],
+      attacken: ["benihime", "benihime", "kurohitsugi", "byakurai", "sokatsui", "bakudoRikujo"],
       form: { vor: "Bankai …", ruf: "Kannonbiraki Benihime Aratame.", farbe: "#ff3b5c", leise: true } },
-    { id: "aizen", farbe: "#8a3cff", waffe: "katana", haar: "zurueck", mantel: "lang", torso: "shihakusho",
+    { id: "aizen", passiv: ["konter"], farbe: "#8a3cff", waffe: "katana", haar: "zurueck", mantel: "lang", torso: "shihakusho",
       vars: { haar: "#6b4a2b", mantel: "#f4f4f8", torso: "#f4f4f8" },
-      attacken: ["kyokaSuigetsu", "kyokaSuigetsu", "kurohitsugi", "byakurai", "hieb"],
+      attacken: ["kyokaSuigetsu", "kyokaSuigetsu", "kurohitsugi", "byakurai", "hieb", "bakudoRikujo"],
       formAttacken: ["kurohitsugi", "kyokaSuigetsu"],
       form: { vor: "Hōgyoku …", ruf: "Ich stehe über dem Himmel.", farbe: "#8a3cff", leise: true } },
     { id: "grimmjow", farbe: "#35c6e8", waffe: "katana", haar: "stachel", torso: "jacke", cero: "#35c6e8",
       vars: { haar: "#35c6e8", torso: "#f4f4f8" },
       attacken: ["desgarron", "desgarron", "hollowCero", "wirbelHieb"],
-      formAttacken: ["desgarron", "hollowCero"],
+      formAttacken: ["desgarron", "hollowCero", "granReyCero"],
       form: { vor: "Kishire …", ruf: "PANTERA!", farbe: "#35c6e8" } },
     { id: "ulquiorra", farbe: "#3fdc7f", waffe: "katana", haar: "kurz", mantel: "lang", torso: "jacke", auge: true, formteil: "fluegel", cero: "#3fdc7f",
       vars: { haar: "#1d1b22", mantel: "#f4f4f8", torso: "#f4f4f8", auge: "#3fdc7f", fluegel: "#16141b" },
       attacken: ["hollowCero", "lanzaRelampago", "byakurai", "hieb"],
-      formAttacken: ["lanzaRelampago", "hollowCero"],
+      formAttacken: ["lanzaRelampago", "hollowCero", "granReyCero"],
       form: { vor: "Resurrección …", ruf: "Segunda Etapa.", farbe: "#3fdc7f", leise: true } },
     // ----- Naruto -----
     { id: "sasuke", farbe: "#4d6bff", waffe: "katana", haar: "stachel", torso: "jacke", auge: true, formteil: "susanoo",
@@ -206,12 +207,12 @@
       attacken: ["chidori", "kamui", "kageBunshin", "katon"],
       formAttacken: ["kamui", "chidori"],
       form: { vor: "…", ruf: "Mangekyō Sharingan.", farbe: "#ff2d2d", leise: true } },
-    { id: "gaara", farbe: "#d9b13b", waffe: "kuerbis", haar: "kurz", torso: "jacke",
+    { id: "gaara", passiv: ["schild"], farbe: "#d9b13b", waffe: "kuerbis", haar: "kurz", torso: "jacke",
       vars: { haar: "#c62828", torso: "#7a2a1a" },
       attacken: ["sabaku", "sabaku", "sandTsunami"],
       formAttacken: ["titanStampf", "sandTsunami"],
       form: { vor: "Shukaku …", ruf: "SHUKAKU!", farbe: "#d9b13b", titan: 1.8 } },
-    { id: "tsunade", farbe: "#3fdc7f", haar: "zopf", mantel: "haori", torso: "jacke",
+    { id: "tsunade", passiv: ["regen"], farbe: "#3fdc7f", haar: "zopf", mantel: "haori", torso: "jacke",
       vars: { haar: "#ffd23f", mantel: "#3f8f4f", torso: "#8d94a8" },
       attacken: ["chakraFaust", "chakraFaust", "titanStampf", "kuchiyose"],
       form: { vor: "Byakugō …", ruf: "Byakugō no In!", farbe: "#8a3cff" } },
@@ -222,49 +223,49 @@
       form: { vor: "Sennin-Modus …", ruf: "SENNIN-MODUS!", farbe: "#ff8a1f" } },
     { id: "pain", farbe: "#b46cff", haar: "stachel", mantel: "wolke", auge: true,
       vars: { haar: "#ff8a1f", mantel: "#121016", auge: "#b46cff" },
-      attacken: ["shinraTensei", "shinraTensei", "chibakuTensei", "kuchiyose"] },
+      attacken: ["shinraTensei", "shinraTensei", "chibakuTensei", "kuchiyose", "banshoTenin", "banshoTenin"] },
     // ----- Dragon Ball Z -----
-    { id: "gohan", farbe: "#ffd23f", haar: "stachel", torso: "gi",
+    { id: "gohan", strahl: "#ffd23f", farbe: "#ffd23f", haar: "stachel", torso: "gi",
       vars: { haar: "#1d1b22", torso: "#6b4dff", gurt: "#c62828" },
-      attacken: ["masenko", "masenko", "kamehameha", "kamehameha"],
+      attacken: ["masenko", "masenko", "kamehameha", "kamehameha", "strahlDuell"],
       formAttacken: ["kamehameha", "masenko"],
       form: { vor: "HÖR AUF!", ruf: "SUPER SAIYAJIN 2!", farbe: "#ffd23f", blitz: true, haar: "#ffd23f" } },
-    { id: "piccolo", farbe: "#3fdc7f", haar: "turban", mantel: "umhang", torso: "gi",
+    { id: "piccolo", passiv: ["regen"], strahl: "#ffe27a", farbe: "#3fdc7f", haar: "turban", mantel: "umhang", torso: "gi",
       vars: { haar: "#3fdc7f", haut: "#3fdc7f", mantel: "#f4f4f8", torso: "#6b4dff", gurt: "#35c6e8" },
-      attacken: ["makankosappo", "makankosappo", "masenko", "kageBunshin"],
+      attacken: ["makankosappo", "makankosappo", "masenko", "kageBunshin", "strahlDuell"],
       formAttacken: ["titanFaust", "titanStampf"],
       form: { vor: "…", ruf: "RIESEN-FORM!", farbe: "#3fdc7f", titan: 1.9 } },
-    { id: "frieza", farbe: "#d64dff", haar: "horn", torso: "anzug",
+    { id: "frieza", strahl: "#ff6fae", farbe: "#d64dff", haar: "horn", torso: "anzug",
       vars: { haar: "#8a3cff", haut: "#f4f4f8", torso: "#f4f4f8" },
-      attacken: ["todesStrahl", "todesStrahl", "todesBall", "kienzan"],
-      formAttacken: ["todesBall", "todesStrahl"],
+      attacken: ["todesStrahl", "todesStrahl", "todesBall", "kienzan", "strahlDuell"],
+      formAttacken: ["todesBall", "todesStrahl", "supernova"],
       form: { vor: "Ohohoho …", ruf: "GOLDENE FORM!", farbe: "#ffd23f", blitz: true, haar: "#ffd23f" } },
-    { id: "trunks", farbe: "#b46cff", waffe: "katana", haar: "lang", torso: "jacke",
+    { id: "trunks", strahl: "#ffd23f", farbe: "#b46cff", waffe: "katana", haar: "lang", torso: "jacke",
       vars: { haar: "#b9a3e3", torso: "#3a5bd7" },
-      attacken: ["wirbelHieb", "hieb", "bigBang", "kienzan"],
-      formAttacken: ["wirbelHieb", "bigBang"],
+      attacken: ["wirbelHieb", "hieb", "bigBang", "kienzan", "shiningSword"],
+      formAttacken: ["wirbelHieb", "bigBang", "shiningSword"],
       form: { vor: "…", ruf: "SUPER SAIYAJIN!", farbe: "#ffd23f", blitz: true, haar: "#ffd23f" } },
     // ----- Attack on Titan -----
-    { id: "hauptmann", farbe: "#d8dce6", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
+    { id: "hauptmann", passiv: ["konter"], farbe: "#d8dce6", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
       vars: { haar: "#1d1b22", mantel: "#2f6b3a", torso: "#8a5a3b", gurt: "#2b2118" },
-      attacken: ["odm", "odm", "schwertTanz", "wirbelHieb"] },
-    { id: "gepanzert", farbe: "#d9b13b", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
+      attacken: ["odm", "odm", "schwertTanz", "wirbelHieb", "drehAngriff"] },
+    { id: "gepanzert", passiv: ["regen"], farbe: "#d9b13b", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
       vars: { haar: "#d9b13b", mantel: "#2f6b3a", torso: "#8a5a3b", gurt: "#2b2118" },
       attacken: ["odm", "hieb", "wirbelHieb"],
       formAttacken: ["ruestungsSturm", "titanFaust", "ruestungsSturm"], formImmer: true,
       form: { vor: "…", ruf: "GEPANZERTER TITAN!", farbe: "#d9b13b", blitz: true, titan: 2 } },
-    { id: "kolossal", farbe: "#ff5a1f", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
+    { id: "kolossal", passiv: ["regen"], farbe: "#ff5a1f", waffe: "doppel", haar: "kurz", mantel: "umhang", torso: "uniform",
       vars: { haar: "#1d1b22", mantel: "#2f6b3a", torso: "#8a5a3b", gurt: "#2b2118" },
       attacken: ["odm", "donnerspeer", "hieb"],
       formAttacken: ["dampfExplosion", "titanStampf", "dampfExplosion"], formImmer: true,
       form: { vor: "…", ruf: "KOLOSSALER TITAN!", farbe: "#ff5a1f", blitz: true, titan: 2.8 } },
     // ----- Solo Leveling -----
-    { id: "schwertjaegerin", farbe: "#ffd23f", waffe: "katana", haar: "zopf", torso: "jacke",
+    { id: "schwertjaegerin", passiv: ["konter"], farbe: "#ffd23f", waffe: "katana", haar: "zopf", torso: "jacke",
       vars: { haar: "#ffd23f", torso: "#f4f4f8" },
       attacken: ["schwertTanz", "schwertTanz", "hieb", "wirbelHieb"] },
     { id: "ameisenkoenig", farbe: "#b46cff", haar: "fuehler", torso: "kapuze", auge: true,
       vars: { haar: "#3b1f6b", haut: "#2a1a44", torso: "#191826", auge: "#ff2d2d" },
-      attacken: ["desgarron", "desgarron", "schattenTausch", "titanStampf"],
+      attacken: ["desgarron", "desgarron", "schattenTausch", "titanStampf", "ameisenSchwarm", "mordlust"],
       form: { vor: "…", ruf: "Für den König!", farbe: "#8a3cff" } },
   ];
 
@@ -337,7 +338,13 @@
     d.style.margin = `${-(h ?? b) / 2}px 0 0 ${-b / 2}px`;
   }
 
+  // Effekt-Budget: bei sehr vielen gleichzeitigen Effekten werden Kleinteile ausgeduennt
+  const BUDGET = 220;
+  const last = () => (vorn ? vorn.childElementCount : 0);
+  const ausduennen = (n) => { const l = last(); return l > BUDGET ? 0 : l > BUDGET * 0.6 ? Math.ceil(n / 3) : n; };
+
   function funken(x, y, farbe, n, weit) {
+    n = ausduennen(n);
     for (let i = 0; i < n; i++) {
       const d = ding("kf-funke", x, y);
       d.style.setProperty("--f", farbe);
@@ -408,6 +415,7 @@
   function rauch(x, y, gr) { knall(x, y, "#b9b5c4", gr || 56); }
 
   function staub(x, y, richtung) {
+    if (last() > BUDGET * 0.6) return;
     for (let i = 0; i < 2; i++) {
       const d = ding("kf-staub", x + zufall(-4, 4), y - 2);
       danachWeg(d, d.animate(
@@ -416,6 +424,7 @@
     }
   }
   function dampf(x, y) {
+    if (last() > BUDGET * 0.6) return;
     const d = ding("kf-dampf", x + zufall(-14, 14), y);
     danachWeg(d, d.animate([{ translate: "0 0", scale: 0.5, opacity: 0.55 }, { translate: `${zufall(-10, 10)}px -46px`, scale: 2, opacity: 0 }], { duration: 1300, easing: "ease-out" }));
   }
@@ -429,6 +438,21 @@
     danachWeg(d, d.animate(
       [{ scale: "0 1" }, { scale: "1 1", offset: 0.15 }, { scale: "1 1.25", opacity: 1, offset: 0.7 }, { scale: "1 0", opacity: 0 }],
       { duration: ms, easing: "ease-out" }));
+  }
+
+  // Strahl, dessen Enden jedes Bild neu gesetzt werden (Strahlenduell)
+  function liveStrahl(farbe, dick) {
+    const d = ding("kf-strahl", 0, 0);
+    d.style.setProperty("--f", farbe);
+    d.style.height = dick + "px"; d.style.marginTop = -dick / 2 + "px";
+    return {
+      d,
+      setze(a, b) {
+        d.style.left = a.x + "px"; d.style.top = a.y + "px";
+        d.style.width = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)).toFixed(1) + "px";
+        d.style.rotate = Math.atan2(b.y - a.y, b.x - a.x) + "rad";
+      },
+    };
   }
 
   // Geschoss von a nach b; Promise, sobald es ankommt
@@ -459,6 +483,7 @@
 
   // Viele kleine Teile fliegen im Bogen von a nach b (Bluetenblaetter)
   function schwarm(a, b, n, klasse, dauer) {
+    n = Math.max(6, ausduennen(n));
     for (let i = 0; i < n; i++) {
       const d = ding(klasse, a.x + zufall(-6, 6), a.y + zufall(-12, 12));
       const ex = b.x - a.x + zufall(-20, 20), ey = b.y - a.y + zufall(-20, 20);
@@ -506,6 +531,7 @@
   // Comic-Blut, Koerperteile und Asche fuer die Endgegner-Tode
   function blut(x, y, n, kraft) {
     const f0 = kraft || 1;
+    n = ausduennen(n);
     for (let i = 0; i < n; i++) {
       const d = ding("kf-blut", x, y);
       const vx = zufall(-90, 90) * f0, hoch = zufall(30, 120) * f0, fall = zufall(20, 80);
@@ -517,6 +543,7 @@
     danachWeg(f, f.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.06 }, { opacity: 0.9, offset: 0.85 }, { opacity: 0 }], { duration: 10000 }));
   }
   function stuecke(x, y, n) {
+    n = Math.max(2, ausduennen(n));
     for (let i = 0; i < n; i++) {
       const d = ding("kf-stueck", x, y);
       const vx = zufall(-130, 130), hoch = zufall(60, 170), fall = zufall(40, 120);
@@ -525,6 +552,7 @@
     }
   }
   function asche(x, y, n) {
+    n = ausduennen(n);
     for (let i = 0; i < n; i++) {
       const d = ding("kf-asche", x + zufall(-10, 10), y + zufall(-26, 26));
       danachWeg(d, d.animate([{ translate: "0 0", opacity: 0.9 }, { translate: `${zufall(20, 70)}px ${zufall(-90, -30)}px`, rotate: "1turn", opacity: 0 }],
@@ -589,8 +617,10 @@
         { translate: `${-rs * s * 0.6}px ${s * 0.3}px`, rotate: -rs * w * 0.6 + "deg", offset: 0.35 },
         { translate: `${rs * s * 0.25}px 0px`, rotate: rs * w * 0.3 + "deg", offset: 0.6 }, { translate: "0 0", rotate: "0deg" }],
       { duration: stark ? 620 : 320, easing: "ease-out", composite: "add" });
-    e.animate([{ filter: "brightness(2) saturate(1.4)" }, { filter: "brightness(1)" }], { duration: stark ? 380 : 200 });
+    const voll = last() > BUDGET * 0.6;
+    if (!voll) e.animate([{ filter: "brightness(2) saturate(1.4)" }, { filter: "brightness(1)" }], { duration: stark ? 380 : 200 });
     const r = e.getBoundingClientRect();
+    if (voll && !stark && !text) return; // bei Ueberlast keine kleinen Schadenszahlen
     const zahl = text || "-" + Math.round(stark ? zufall(4000, 9999) : zufall(80, 900));
     schrift("kf-schaden" + (stark ? " gross" : ""), zahl, zufall(r.left + r.width * 0.3, r.left + r.width * 0.7), r.top + zufall(0, 14), 1100);
     if (stark && Math.random() < 0.35) riss(zufall(r.left + 30, r.right - 30), r.top + Math.min(r.height / 2, 50), 6000);
@@ -771,6 +801,8 @@
       return { x: pos.x + k.dir * Math.sin(a) * ARM * s, y: pos.y - k.hoch + (q.hock - SCHULTER + Math.cos(a) * ARM) * s };
     }
     const brust = () => ({ x: pos.x + k.dir * 6 * k.skala, y: pos.y - k.hoch - 36 * k.skala });
+    k.hand = hand;
+    const hat = (n) => (typ.passiv || []).includes(n);
 
     function setzeTiefe(t) {
       if (mindmapAn()) t = 1; // die Mind-Map hat eine eigene Flaeche, dahinter waere man unsichtbar
@@ -781,7 +813,7 @@
 
     // Jedes Bild: Anker nachfuehren (Karten rutschen, Seite scrollt), Pose weich nachziehen, zeichnen.
     const alt = {};
-    let letzt = 0, altX = 0, tempo = 0, staubWeg = 0, dampfZeit = 0;
+    let letzt = 0, altX = 0, tempo = 0, staubWeg = 0, dampfZeit = 0, regenZeit = 0;
     const setze = (name, wert, schreibe) => { if (alt[name] !== wert) { alt[name] = wert; schreibe(wert); } };
     k.bild = function (t) {
       const dt = letzt ? Math.min(t - letzt, 60) : 16;
@@ -801,6 +833,14 @@
         if (staubWeg > 34) { staubWeg = 0; staub(pos.x, pos.y, k.dir); }
       }
       if (k.formSkala > 1.2 && p.sichtbar && (dampfZeit += dt) > 260) { dampfZeit = 0; dampf(pos.x, pos.y - k.hoch - 60 * k.skala); }
+      // Passiv "regen": heilt langsam (Titanen doppelt so schnell)
+      if (hat("regen") && !k.ko && k.hp > 0 && k.hp < maxLeben()) {
+        k.hp = Math.min(maxLeben(), k.hp + maxLeben() * 0.012 * (dt / 1000) * (k.formSkala > 1.2 ? 2 : 1));
+        if ((regenZeit += dt) > 1600) {
+          regenZeit = 0; zeigeLeben();
+          if (p.sichtbar) schrift("kf-schaden heil", "+", pos.x + zufall(-8, 8), pos.y - k.hoch - 70 * k.skala, 700);
+        }
+      }
       const atem = Math.sin(t / 520 + nr * 1.7);
       const flattern = Math.sin(t / (tempo > 0.08 ? 55 : 160) + nr) * (4 + Math.min(tempo, 0.6) * 22);
       const wehen = Math.min(tempo, 0.5) * 90 + Math.sin(t / 210 + nr) * (2 + Math.min(tempo, 0.5) * 8);
@@ -1152,7 +1192,7 @@
       if (k.ko) return false;
       const richtung = von.pos.x <= pos.x ? 1 : -1;
       const jetzt = performance.now();
-      if (jetzt > k.sperre && k.formSkala === 1) {
+      if (jetzt > k.sperre && k.formSkala === 1 && !(k.gefesselt > jetzt)) { // gefesselt: kein Ausweichen
         const w = Math.random();
         if (w < 0.13) { // ausweichen
           k.sperre = jetzt + 1800;
@@ -1161,14 +1201,15 @@
           k.lauf++;
           return false;
         }
-        if (w < 0.27) { // abblocken
-          k.sperre = jetzt + 1800;
+        const schild = hat("schild");
+        if (w < (schild ? 0.5 : 0.27)) { // abblocken (Sandschild: viel oefter)
+          k.sperre = jetzt + (schild ? 1200 : 1800);
           zieh(true);
           p.av = 120; p.neig = -8;
-          funken(pos.x - richtung * 10, pos.y - 36, "#fff", 9, 32);
+          funken(pos.x - richtung * 10, pos.y - 36, schild ? "#d9b13b" : "#fff", 9, 32);
           funken(pos.x - richtung * 10, pos.y - 36, "#ffd23f", 5, 24);
-          schrift("kf-schaden", "BLOCK", pos.x, pos.y - 84, 800);
-          schlag = { art: "block", richtung };
+          schrift("kf-schaden", schild ? "SANDSCHILD" : "BLOCK", pos.x, pos.y - 84, 800);
+          schlag = { art: "block", richtung, von };
           k.lauf++;
           return false;
         }
@@ -1216,8 +1257,62 @@
       }, raus);
       if (k.anker) k.anker.dx = klemme(k.anker.dx, 8, rechteck(k.anker.el).width - 8);
       if (stark) { staub(pos.x, pos.y, s.richtung); p.hock = 7; }
+      // Passiv "konter": nach einem Block sofort zurueckschlagen
+      if (s.art === "block" && hat("konter") && s.von && s.von.getroffen && !s.von.ko && !s.von.spieler) {
+        ruf("Zu langsam.", "leise");
+        await haltung({ av: 15, neig: 22 }, 70);
+        const w = { x: s.von.pos.x, y: s.von.pos.y - 34 * (s.von.skala || 1) };
+        bogen(pos.x + k.dir * 10, pos.y - 34 * k.skala, typ.farbe, k.dir, 60);
+        schnitt(w.x, w.y, -30 * k.dir, 90, typ.farbe);
+        s.von.getroffen(false, k, "KONTER");
+      }
       await haltung(s.art === "block" ? KAMPF : STEHEN, 160);
       await warte(160);
+    }
+
+    // Gefesselt/betaeubt: steht still (eis, licht, schatten, siegel), zittert (angst), feuert mit (duell)
+    // oder wird gezogen (zug). Treffer brechen nur das Warten ab, die Fessel bleibt bis zum Ablauf.
+    k.fesseln = function (ms, art, von) {
+      if (k.ko || k.tot) return;
+      k.gefesselt = performance.now() + ms;
+      k.fesselArt = art; k.fesselVon = von;
+      if (art === "angst") schrift("kf-ruf leise", "!!", pos.x, kopfY(), 800);
+      k.lauf++;
+    };
+    k.loesen = function () { k.gefesselt = 0; };
+    async function gebunden() {
+      const art = k.fesselArt, rest = k.gefesselt - performance.now();
+      const teile = [];
+      const mach = (klasse, dx, dy, rot) => {
+        const d = ding(klasse, pos.x, pos.y);
+        if (rot != null) d.style.rotate = rot + "deg";
+        haengend.add(d);
+        teile.push({ d, dx, dy });
+      };
+      if (art === "licht") for (let i = 0; i < 6; i++) { const w = (i / 6) * 360; mach("kf-lichtstab", Math.cos(w * Math.PI / 180) * 16, -30 + Math.sin(w * Math.PI / 180) * 5, w + 90); }
+      else if (art === "eis") mach("kf-eisblock", 0, -30);
+      else if (art === "schatten") for (let i = 0; i < 4; i++) mach("kf-ranke", -10 + i * 7, 0, zufall(-25, 25));
+      else if (art === "siegel") mach("kf-siegel", 0, -30);
+      zieh(art === "duell" ? false : undefined);
+      try {
+        await tw(Math.max(rest, 0), (t) => {
+          if (!k.gefesselt) throw TREFFER; // vorzeitig geloest
+          for (const x of teile) { x.d.style.left = pos.x + x.dx * k.skala + "px"; x.d.style.top = pos.y - k.hoch + x.dy * k.skala + "px"; }
+          if (art === "duell") {
+            const v = k.fesselVon;
+            if (v) k.dir = v.pos.x >= pos.x ? 1 : -1;
+            Object.assign(p, BREIT, { av: 92, ah: 80, neig: -4 + Math.sin(t * 70) * 2 });
+          } else if (art === "angst") {
+            Object.assign(p, { av: 150, ah: 140, bv: 10, bh: -20, hock: 4, neig: -12 + Math.sin(t * 90) * 7 });
+          } else if (art === "zug") {
+            Object.assign(p, { av: 160, ah: 150, bv: 40, bh: -40, neig: 20 });
+          } else if (art !== "eis") {
+            Object.assign(p, { av: 25 + Math.sin(t * 50) * 10, ah: -25, bv: 6, bh: -6, neig: Math.sin(t * 40) * 5, hock: 0 });
+          }
+        });
+      } finally { for (const x of teile) loese(x.d); }
+      if (k.gefesselt && performance.now() >= k.gefesselt) k.gefesselt = 0;
+      if (art !== "duell" && art !== "zug") ruf(einer(["Ngh!", "Los!", "Frei!"]), "leise");
     }
 
     async function sterben() {
@@ -1292,7 +1387,7 @@
       Object.assign(p, STEHEN, { sichtbar: 1 });
       Object.assign(q, STEHEN);
       pos.x = Math.random() < 0.5 ? -30 : breite() + 30; pos.y = boden();
-      k.hp = maxLeben(); k.ko = false; k.rache = null; k.anker = null;
+      k.hp = maxLeben(); k.ko = false; k.rache = null; k.anker = null; k.gefesselt = 0;
       setzeTiefe(k.tiefe);
       k.skala = basisSkala();
       zeigeLeben();
@@ -2542,9 +2637,342 @@
       await warte(400);
     };
 
+    // ===================== Faehigkeiten-Paket 3: Fesseln, Duelle, Ultimates =====================
+
+    // Strahlenduell: beide Strahlen treffen sich in der Mitte und druecken hin und her
+    A.strahlDuell = async (z) => {
+      const g = z.figur;
+      if (!g || !g.fesseln || g.ko || g.formSkala > 1.2 || g.gefesselt > performance.now()) return A.kamehameha(z);
+      const meine = typ.strahl || "#4db8ff", seine = g.typ.strahl || g.typ.farbe;
+      einschlag(z);
+      ruf("Strahlenduell!", "gold");
+      g.fesseln(3400, "duell", k);
+      await haltung({ ...BREIT, av: 92, ah: 80, neig: 6 }, 260);
+      const s1 = liveStrahl(meine, 22), s2 = liveStrahl(seine, 22), mitte = ding("kf-clash", 0, 0);
+      haengend.add(s1.d); haengend.add(s2.d); haengend.add(mitte);
+      const hell = dunkel("#05040a", 0.45);
+      const sieg = Math.random() < 0.55 + (k.lv - g.lv) * 0.05;
+      try {
+        await tw(2700, (t) => {
+          const h1 = hand(), h2 = g.hand();
+          let f = 0.5 + Math.sin(t * 38) * 0.04 + Math.sin(t * 11) * 0.08;
+          if (t > 0.72) f += (sieg ? 1 : -1) * (t - 0.72) * 1.7;
+          f = klemme(f, 0.04, 0.96);
+          const m = { x: h1.x + (h2.x - h1.x) * f, y: h1.y + (h2.y - h1.y) * f };
+          s1.setze(h1, m); s2.setze(h2, m);
+          mitte.style.left = m.x + "px"; mitte.style.top = m.y + "px";
+          mitte.style.scale = (1.2 + Math.sin(t * 60) * 0.25).toFixed(2);
+          if (Math.random() < 0.2) funken(m.x, m.y, "#fff", 2, 50);
+          if (Math.random() < 0.05) beben(3, 120);
+        });
+      } finally { loese(s1.d); loese(s2.d); loese(mitte); hell(); g.loesen(); }
+      blende("#fff", 320, 0.7);
+      beben(14, 800);
+      if (sieg) {
+        const w = z.punkt();
+        knall(w.x, w.y, meine, 210);
+        triff(z, true); triff(z, true);
+        await warte(600);
+      } else {
+        const w = brust();
+        knall(w.x, w.y, seine, 210);
+        k.getroffen(true, g, "ÜBERROLLT");
+        await warte(100);
+      }
+    };
+
+    A.instantKamehameha = async (z) => {
+      ruf("Momentane Kamehameha!");
+      await haltung({ ...BREIT, av: -45, ah: -55, neig: -8 }, 220);
+      const d = kugel("#4db8ff");
+      await tw(600, (t) => { d.style.scale = 0.3 + t * 1.3; });
+      loese(d);
+      nachbild(3);
+      p.sichtbar = 0;
+      await warte(130);
+      versetzeZu(z, z.punkt().x >= pos.x ? -1 : 1);
+      p.sichtbar = 1;
+      ruf("HA!", "gold");
+      await haltung({ av: 92, ah: 85, neig: 10 }, 60);
+      const h = hand(), pt = einschlag(z);
+      strahl(h, { x: h.x + (pt.x - h.x) * 4, y: h.y + (pt.y - h.y) * 4 }, "#4db8ff", 40, 800);
+      blende("#dff3ff", 300, 0.55);
+      beben(12, 600);
+      knall(pt.x, pt.y, "#4db8ff", 190);
+      z.zerbrich(pt);
+      triff(z, true); triff(z, true);
+      await warte(600);
+    };
+
+    // Selbstzerstoerung: riesige Explosion, danach selbst K.O.
+    A.finaleExplosion = async (z) => {
+      ruf("Lebt wohl …", "leise");
+      const au = aura("#ffd23f"), hell = dunkel("#0a0800", 0.6);
+      await haltung({ ...BREIT, av: 120, ah: 120, neig: -10, hock: 8 }, 400);
+      for (let i = 0; i < 3; i++) { sog("#ffd23f", 16, brust()); await warte(350); }
+      loese(au); hell();
+      const m = brust();
+      banner("FINALE EXPLOSION", "#ffd23f");
+      blende("#fff", 1100, 1);
+      for (let i = 0; i < 3; i++) { knall(m.x, m.y, i ? "#ffd23f" : "#fff", 220 + i * 70); await warte(90); }
+      beben(14, 1600);
+      for (let i = 0; i < 5; i++) riss(m.x + zufall(-200, 200), m.y + zufall(-200, 100), 12000, zufall(1, 2));
+      for (const e of karten()) {
+        const r = e.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - m.x, r.top + r.height / 2 - m.y);
+        if (d < 420) { kartenTreffer(e, true, ""); if (d < 220) zerbrechen(e, m.x, m.y); }
+      }
+      for (const g of alle) if (g !== k && !g.ko && Math.hypot(g.pos.x - m.x, g.pos.y - m.y) < 320) g.getroffen(true, k, "");
+      triff(z, true);
+      k.hp = 0; zeigeLeben();
+      await sterben();
+      throw TREFFER; // Rest der Runde auslassen
+    };
+
+    A.supernova = async (z) => {
+      ruf("Supernova!");
+      await haltung({ av: 178, ah: -10 }, 280);
+      const oben = { x: pos.x, y: Math.max(50, pos.y - 150 * k.skala) };
+      const d = ding("kf-kugel kf-genki kf-supernova", oben.x, oben.y);
+      haengend.add(d);
+      const hell = dunkel("#120200", 0.6);
+      for (let i = 0; i < 3; i++) sog("#ff5a1f", 14, oben);
+      await tw(1500, (t) => { d.style.scale = 0.2 + t * 5; });
+      hell();
+      const pt = einschlag(z);
+      await haltung({ av: 110, neig: 14 }, 120);
+      loese(d);
+      await geschoss("kf-kugel kf-genki kf-supernova", "#ff5a1f", oben, pt, 900, 140);
+      blende("#ff8a1f", 700, 0.8);
+      knall(pt.x, pt.y, "#ff5a1f", 280);
+      beben(14, 1400);
+      z.zerbrich(pt);
+      triff(z, true); triff(z, true); triff(z, true);
+      await warte(700);
+    };
+
+    A.shiningSword = async (z) => {
+      zieh(true);
+      ruf("Shining Sword Attack!");
+      await sprintZu(einschlag(z), 150);
+      for (let i = 0; i < 6; i++) {
+        await haltung({ av: i % 2 ? 160 : 10, neig: i % 2 ? -6 : 18 }, 60);
+        const w = z.figur ? z.punkt() : { x: pos.x + k.dir * 24, y: pos.y + 12 };
+        schnitt(w.x, w.y, zufall(-70, 70), 100, "#6fd3ff");
+        triff(z, false);
+      }
+      await tw(260, (t) => { k.hoch = Math.sin(Math.PI * t) * 40; verschiebe(-k.dir * 4); });
+      k.hoch = 0;
+      const d = kugel("#ffd23f");
+      await tw(380, (t) => { d.style.scale = 0.3 + t; });
+      const h = hand(), pt = einschlag(z);
+      loese(d);
+      strahl(h, pt, "#ffd23f", 20, 600);
+      knall(pt.x, pt.y, "#ffd23f", 160);
+      triff(z, true);
+      await warte(500);
+    };
+
+    // --- Bleach ---
+
+    A.bakudoRikujo = async (z) => {
+      const pt = einschlag(z);
+      ruf("Bakudō #61: Rikujōkōrō!");
+      await haltung({ av: 100, ah: -20, neig: 4 }, 220);
+      for (let i = 0; i < 6; i++) {
+        const w = (i / 6) * Math.PI * 2, dx = Math.cos(w) * 90, dy = Math.sin(w) * 40 - 50;
+        const st = ding("kf-lichtstab", pt.x + dx, pt.y + dy);
+        st.style.rotate = w + Math.PI / 2 + "rad";
+        danachWeg(st, st.animate([{ opacity: 0 }, { opacity: 1, translate: `${-dx * 0.8}px ${-dy * 0.8}px` }], { duration: 300, delay: i * 40, fill: "backwards", easing: "ease-in" }));
+      }
+      await warte(500);
+      const g = z.figur;
+      if (g && g.fesseln) g.fesseln(2000, "licht", k);
+      else triff(z, false, "GEFESSELT");
+      blende("#fff7c2", 200, 0.3);
+      await warte(700);
+      ruf("Hadō #4: Byakurai.", "leise");
+      await haltung({ av: 92, neig: 4 }, 120);
+      const h = hand(), w = z.punkt();
+      strahl(h, w, "#e8f4ff", 7, 380);
+      knall(w.x, w.y, "#e8f4ff", 90);
+      triff(z, true);
+      await warte(500);
+    };
+
+    A.hyotenHyakkaso = async (z) => {
+      zieh(true);
+      const pt = einschlag(z);
+      ruf("Hyōten Hyakkasō.", "leise");
+      await haltung({ av: 178, ah: -10 }, 300);
+      const hell = dunkel("#020812", 0.3);
+      for (let i = 0; i < 12; i++) {
+        geschoss("kf-eisbluete", "#e8f8ff", { x: pt.x + zufall(-90, 90), y: -20 }, { x: pt.x + zufall(-20, 20), y: pt.y + zufall(-20, 20) }, zufall(600, 900));
+        await warte(50);
+      }
+      await warte(700);
+      hell();
+      const g = z.figur;
+      if (g && g.fesseln) g.fesseln(2200, "eis", k);
+      else if (z.el) brandmal(z.el, pt.x, pt.y, "kf-frost");
+      blende("#e8f8ff", 350, 0.45);
+      triff(z, true);
+      await warte(900);
+    };
+
+    A.granReyCero = async (z) => {
+      const cf = typ.cero || "#ff2d2d";
+      einschlag(z);
+      ruf("Gran Rey Cero!", "rot");
+      await haltung({ ...BREIT, av: 92, ah: -20, neig: -6 }, 260);
+      const d = kugel(cf), au = aura(cf), hell = dunkel("#000", 0.5);
+      sog(cf, 24);
+      await tw(1100, (t) => { d.style.scale = 0.3 + t * 2.6; });
+      const h = hand(), pt = einschlag(z);
+      loese(d); loese(au); hell();
+      strahl(h, { x: h.x + (pt.x - h.x) * 3, y: h.y + (pt.y - h.y) * 3 }, cf, 56, 1100);
+      blende(cf, 600, 0.6);
+      beben(14, 1200);
+      await warte(120);
+      knall(pt.x, pt.y, cf, 240);
+      z.zerbrich(pt);
+      triff(z, true); triff(z, true);
+      await warte(700);
+    };
+
+    // --- Naruto ---
+
+    A.totsuka = async (z) => {
+      const pt = einschlag(z);
+      ruf("Totsuka no Tsurugi.", "leise");
+      await haltung({ av: 150, ah: -20 }, 260);
+      const sw = ding("kf-totsuka", pt.x, pt.y);
+      haengend.add(sw);
+      await tw(320, (t) => { sw.style.translate = `0px ${(-260 * (1 - rein(t))).toFixed(1)}px`; sw.style.opacity = t; });
+      const g = z.figur;
+      if (g && g.fesseln) g.fesseln(1600, "siegel", k);
+      blende("#fff", 200, 0.5);
+      beben(12, 600);
+      triff(z, true, z.figur ? "" : "VERSIEGELT");
+      await warte(900);
+      knall(pt.x, pt.y, "#ff5a1f", 170);
+      z.zerbrich(pt);
+      triff(z, true);
+      loese(sw);
+      await warte(400);
+    };
+
+    A.banshoTenin = async (z) => {
+      einschlag(z);
+      ruf("Banshō Ten'in!");
+      await haltung({ av: 92, ah: -20, neig: -4 }, 220);
+      const g = z.figur;
+      if (g && g.fesseln && g.formSkala < 1.2) {
+        g.fesseln(1200, "zug", k);
+        g.anker = null;
+        const start = { ...g.pos }, ziel = { x: pos.x + k.dir * 30, y: pos.y };
+        await tw(420, (t) => { g.pos.x = start.x + (ziel.x - start.x) * raus(t); g.pos.y = start.y + (ziel.y - start.y) * raus(t); });
+      } else if (z.el) {
+        const r = z.rect(), dx = klemme(pos.x - (r.left + r.width / 2), -60, 60);
+        z.el.animate([{ translate: "0 0" }, { translate: `${dx}px 10px`, offset: 0.5 }, { translate: "0 0" }], { duration: 700, composite: "add", easing: "ease-in-out" });
+        await warte(300);
+      }
+      await haltung({ av: 95, neig: 22 }, 70);
+      const w = z.punkt();
+      knall(w.x, w.y, "#b46cff", 150);
+      beben(10, 400);
+      triff(z, true); triff(z, true);
+      await warte(500);
+    };
+
+    // --- Attack on Titan ---
+
+    A.urschrei = async (z) => {
+      ruf("AAAAAAAAAAH!!!", "rot");
+      await haltung({ ...BREIT, neig: -22, av: 60, ah: 60, hock: 4 }, 300);
+      const m = { x: pos.x, y: pos.y - 60 * k.skala };
+      speedlines(m.x, m.y, "#ffd23f");
+      const welle = ding("kf-ring kf-shinra", m.x, m.y);
+      groesse(welle, 800);
+      danachWeg(welle, welle.animate([{ scale: 0.02, opacity: 1 }, { scale: 1, opacity: 0 }], { duration: 900 }));
+      beben(14, 1600);
+      for (const g of alle) if (g !== k && !g.ko && Math.hypot(g.pos.x - pos.x, g.pos.y - pos.y) < 420) g.fesseln(1600, "angst", k);
+      for (const e of karten()) kartenTreffer(e, false, "");
+      triff(z, true);
+      await warte(1000);
+    };
+
+    A.drehAngriff = async (z) => {
+      zieh(true);
+      ruf("…", "leise");
+      const pt = einschlag(z);
+      await sprintZu(pt, 140);
+      await tw(700, (t) => { k.hoch = Math.sin(Math.PI * t) * 30; p.neig = 1440 * t; p.av = 160; p.ah = -160; });
+      p.neig = q.neig = 0; k.hoch = 0;
+      for (let i = 0; i < 8; i++) {
+        const w = z.punkt();
+        const r = ding("kf-drehring", w.x, w.y);
+        groesse(r, 70);
+        danachWeg(r, r.animate([{ rotate: "0turn", opacity: 1 }, { rotate: "1turn", opacity: 0 }], { duration: 200 }));
+        schnitt(w.x, w.y, i * 45, 80, "#d8dce6");
+        triff(z, i === 7);
+        await warte(55);
+      }
+      await haltung(STEHEN, 150);
+      await warte(300);
+    };
+
+    // --- Solo Leveling ---
+
+    A.schattenFesseln = async (z) => {
+      const pt = einschlag(z);
+      ruf("Schattenfesseln.", "leise");
+      await haltung({ av: 100, ah: -20 }, 220);
+      const kreis = ding("kf-schattenkreis", pt.x, z.figur ? z.figur.pos.y : pt.y + 30);
+      danachWeg(kreis, kreis.animate([{ scale: "0 0.3" }, { scale: "1.4 0.4", offset: 0.3 }, { opacity: 0 }], { duration: 1800 }));
+      const g = z.figur;
+      if (g && g.fesseln) g.fesseln(2200, "schatten", k);
+      else triff(z, false, "GEBUNDEN");
+      await warte(350);
+      await A.dolchSturm(z);
+    };
+
+    // Mordlust: alle in der Naehe erstarren vor Angst
+    A.mordlust = async (z) => {
+      ruf("…", "leise");
+      const au = aura("#8b0000");
+      const hell = dunkel("#1a0000", 0.5);
+      await haltung({ av: 20, ah: -20, neig: -4 }, 300);
+      await warte(500);
+      blende("#8b0000", 400, 0.35);
+      beben(8, 900);
+      for (const g of alle) if (g !== k && !g.ko && Math.hypot(g.pos.x - pos.x, g.pos.y - pos.y) < 300) g.fesseln(1800, "angst", k);
+      triff(z, false, z.figur ? "" : "ANGST");
+      await warte(800);
+      loese(au); hell();
+    };
+
+    A.ameisenSchwarm = async (z) => {
+      const pt = einschlag(z);
+      ruf("Für den König!");
+      await haltung({ ...BREIT, av: 120, ah: 120 }, 240);
+      schwarm({ x: pos.x, y: pos.y - 6 }, pt, 18, "kf-ameise", 900);
+      await warte(700);
+      for (let i = 0; i < 6; i++) {
+        const w = z.figur ? z.punkt() : irgendwoIn(z.rect());
+        funken(w.x, w.y, "#b46cff", 3, 24);
+        triff(z, i === 5);
+        await warte(90);
+      }
+      await warte(400);
+    };
+
     // ----- Auswahl -----
 
     function naechsteAttacke() {
+      if (OPT.attacken) { // Testmodus: nur gewuenschte Attacken, sofern die Figur sie kann
+        const eigene = [...typ.attacken, ...(typ.formAttacken || [])].filter((n) => OPT.attacken.includes(n));
+        if (eigene.length) return A[einer(eigene)];
+      }
       if (k.form > 0 && typ.formAttacken && (typ.formImmer || Math.random() < 0.65)) {
         if (!formBeutel.length) formBeutel = typ.formAttacken.slice().sort(() => Math.random() - 0.5);
         return A[formBeutel.pop()];
@@ -2583,6 +3011,7 @@
       if (k.weg) throw STOPP; // aus der Aufstellung genommen
       if (k.tot) { p.sichtbar = 0; return tween(36e5, () => {}); } // schlaeft bis zum Ausschalten
       if (schlag) { const s = schlag; schlag = null; return rueckstoss(s); }
+      if (k.gefesselt > performance.now()) return gebunden();
       if (boss && boss.da) return gegenBoss();
       if (k.tiefe === 0 && mindmapAn()) return wechsle(1);
       if (!erste && Math.random() < 0.08 && !mindmapAn() && k.formSkala === 1) return wechsle(1 - k.tiefe);
