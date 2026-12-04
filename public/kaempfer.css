@@ -337,3 +337,13 @@ body.kf-an main { position: relative; z-index: 1; }
 .kf-schwarzkugel { width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #3a3540, #05000c 60%); box-shadow: 0 0 20px rgb(0 0 0 / .8); }
 .kf-kugel.kf-todesball { background: radial-gradient(circle, #fff 0 18%, #ffd23f 35%, #ff5a1f 55%, #8b0000 68%, transparent 72%); box-shadow: 0 0 30px #ff5a1f; }
 .kf-scheibe { width: 36px; height: 10px; margin: -5px -18px; border-radius: 50%; background: radial-gradient(ellipse, #fff 0 30%, #ffe27a 55%, transparent 72%); box-shadow: 0 0 10px #ffd23f; }
+
+/* Aufstellung im Kopf: Anzahl und Figurenwahl */
+.kf-steuer {
+  font: 600 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--titel); cursor: pointer;
+  padding: 3px 6px; border-radius: 999px; border: 1px solid var(--linie); background: var(--karte);
+}
+.kf-steuer:hover { border-color: #a957ff; }
+.kf-steuer:disabled { opacity: .5; cursor: default; }
+.kf-plus { max-width: 150px; }
+.kopf-aktionen { flex-wrap: wrap; row-gap: 6px; }

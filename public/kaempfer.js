@@ -28,6 +28,8 @@
 
   const SPEICHER = "chat-arena-kaempfer";
   const SPEICHER_LV = "chat-arena-kaempfer-level";
+  const SPEICHER_AUSWAHL = "chat-arena-kaempfer-auswahl"; // selbst gewaehlte Aufstellung (Liste von Figuren-IDs)
+  const MAX_KAEMPFER = 15;
   const STOPP = Symbol("stopp");     // Kaempfer wurden ausgeschaltet
   const WEG = Symbol("weg");         // Ziel ist waehrenddessen verschwunden
   const TREFFER = Symbol("treffer"); // Figur wurde selbst getroffen, laufende Aktion bricht ab
@@ -2578,6 +2580,7 @@
     }
 
     async function runde() {
+      if (k.weg) throw STOPP; // aus der Aufstellung genommen
       if (k.tot) { p.sichtbar = 0; return tween(36e5, () => {}); } // schlaeft bis zum Ausschalten
       if (schlag) { const s = schlag; schlag = null; return rueckstoss(s); }
       if (boss && boss.da) return gegenBoss();
@@ -2623,11 +2626,11 @@
     }
 
     k.leben = async function () {
-      k.tiefe = OPT.anzahl > 1 && nr % 3 === 2 ? 0 : 1;
+      k.tiefe = k.verz == null && nr % 3 === 2 ? 0 : 1;
       betritt();
       p.sichtbar = 0;
       try {
-        await tween(nr * 1300, () => {}); // nacheinander auftreten
+        await tween(k.verz ?? nr * 1300, () => {}); // nacheinander auftreten (spaeter hinzugefuegte sofort)
         p.sichtbar = 1;
         for (;;) {
           try { await runde(); } catch (e) {
@@ -2906,6 +2909,7 @@
   async function endgegner(vorlauf) {
     if (boss || !vorn) return;
     endzeit = true;
+    zeigeSteuerung();
     try {
       await ruhe(vorlauf);
       const b = (boss = macheBoss());
@@ -2980,11 +2984,40 @@
     faust(e.clientX, e.clientY);
   }, true);
 
-  // ---------- Ein/Aus ----------
+  // ---------- Ein/Aus und Aufstellung ----------
 
+  // Fuer die Auswahl im Kopf: Anzeigename je Figur, gruppiert nach Serie
+  const SERIEN = [
+    ["Bleach", { ichigo: "Ichigo", byakuya: "Byakuya", toshiro: "Tōshirō", renji: "Renji", kenpachi: "Kenpachi", rukia: "Rukia",
+      urahara: "Urahara", aizen: "Aizen", grimmjow: "Grimmjow", ulquiorra: "Ulquiorra" }],
+    ["Naruto", { naruto: "Naruto", uchiha: "Itachi", sasuke: "Sasuke", kakashi: "Kakashi", gaara: "Gaara", tsunade: "Tsunade",
+      jiraiya: "Jiraiya", pain: "Pain" }],
+    ["Dragon Ball Z", { goku: "Goku", vegeta: "Vegeta", gohan: "Gohan", piccolo: "Piccolo", frieza: "Freezer", trunks: "Trunks" }],
+    ["Attack on Titan", { spaeher: "Eren", hauptmann: "Levi", gepanzert: "Gepanzerter Titan", kolossal: "Kolossaler Titan" }],
+    ["Solo Leveling", { jaeger: "Jinwoo", schwertjaegerin: "Hae-in", ameisenkoenig: "Ameisenkönig" }],
+  ];
+  const NAME = Object.assign({}, ...SERIEN.map(([, n]) => n));
+  const typVon = (id) => TYPEN.find((t) => t.id === id);
+  let naechsteNr = 0;
+
+  function gemerkteAuswahl() {
+    if (!OPT.speichern) return null;
+    const g = lies(SPEICHER_AUSWAHL, null);
+    return Array.isArray(g) ? g.map(typVon).filter(Boolean).slice(0, MAX_KAEMPFER) : null;
+  }
+  function merkeAuswahl() {
+    if (OPT.speichern && vorn) schreib(SPEICHER_AUSWAHL, alle.map((k) => k.typ.id));
+  }
+  function zufallsTypen(n, ohne) {
+    const frei = TYPEN.filter((t) => !ohne.includes(t));
+    const liste = (frei.length >= n ? frei : TYPEN).slice().sort(() => Math.random() - 0.5);
+    return liste.slice(0, n);
+  }
   function waehleTypen() {
-    if (OPT.typen) return OPT.typen.map((id) => TYPEN.find((t) => t.id === id)).filter(Boolean);
-    return TYPEN.slice().sort(() => Math.random() - 0.5).slice(0, klemme(OPT.anzahl, 1, TYPEN.length));
+    if (OPT.typen) return OPT.typen.map(typVon).filter(Boolean);
+    const g = gemerkteAuswahl();
+    if (g && g.length) return g;
+    return zufallsTypen(klemme(OPT.anzahl, 1, TYPEN.length), []);
   }
 
   function start() {
@@ -2995,8 +3028,10 @@
     for (const e of [hinten, vorn]) { e.setAttribute("aria-hidden", "true"); document.body.append(e); }
     document.body.classList.add("kf-an");
     alle = waehleTypen().map((typ, nr) => erschaffe(typ, nr));
+    naechsteNr = alle.length;
     for (const k of alle) k.leben();
     anfordern();
+    zeigeSteuerung();
   }
 
   function stopp() {
@@ -3012,6 +3047,93 @@
     male.length = 0;
     const kb = $("kaempfer-kill");
     if (kb) kb.disabled = false;
+    zeigeSteuerung();
+  }
+
+  // Waehrend des Endgegners ist die Aufstellung gesperrt
+  const gesperrt = () => !!(boss || endzeit);
+
+  function einschalten() {
+    if (vorn) return;
+    start();
+    const s = $("kaempfer");
+    if (s) { s.checked = true; schreib(SPEICHER, true); }
+  }
+
+  // Eine Figur kommt sofort dazu (laeuft vom Rand herein)
+  function fuegeHinzu(typ) {
+    if (!vorn || gesperrt() || alle.length >= MAX_KAEMPFER) return;
+    const k = erschaffe(typ, naechsteNr++);
+    k.verz = 0;
+    alle.push(k);
+    k.leben();
+    schrift("kf-ruf gold", (NAME[typ.id] || typ.id) + " betritt die Arena!", breite() / 2, 90, 1600);
+  }
+  // Eine Figur verlaesst die Arena (Rauchwolke)
+  function entferne(k) {
+    if (!k || gesperrt()) return;
+    k.weg = true; k.tot = true; k.ko = true; k.lauf++;
+    alle = alle.filter((g) => g !== k);
+    for (const g of alle) if (g.rache === k) g.rache = null;
+    if (k.figur.isConnected && k.figur.style.opacity !== "0") rauch(k.pos.x, k.pos.y - 30 * k.skala, 70);
+    k.figur.remove();
+  }
+  function setzeAnzahl(n) {
+    n = klemme(n | 0, 1, MAX_KAEMPFER);
+    if (gesperrt()) return;
+    einschalten();
+    while (alle.length > n) entferne(alle[alle.length - 1]);
+    const neu = zufallsTypen(n - alle.length, alle.map((k) => k.typ));
+    for (const t of neu) fuegeHinzu(t);
+    merkeAuswahl();
+    zeigeSteuerung();
+  }
+
+  // Kopfleiste: Anzahl und Auswahl einzelner Figuren
+  const anzahlFeld = $("kaempfer-anzahl"), plusFeld = $("kaempfer-plus");
+  function option(wert, text) { const o = el("option", null, text); o.value = wert; return o; }
+  function zeigeSteuerung() {
+    const n = vorn ? alle.length : (gemerkteAuswahl() || []).length || OPT.anzahl;
+    if (anzahlFeld) {
+      if (!anzahlFeld.options.length) for (let i = 1; i <= MAX_KAEMPFER; i++) anzahlFeld.append(option(String(i), i + " Kämpfer"));
+      anzahlFeld.value = String(klemme(n, 1, MAX_KAEMPFER));
+      anzahlFeld.disabled = gesperrt();
+    }
+    if (plusFeld) {
+      const kopf = option("", "＋ Kämpfer wählen …");
+      const gruppen = [kopf];
+      if (vorn && alle.length) {
+        const g = el("optgroup"); g.label = "Im Kampf – wählen zum Entfernen";
+        alle.forEach((k, i) => g.append(option("weg:" + i, "✕ " + (NAME[k.typ.id] || k.typ.id) + " (Lv " + k.lv + ")")));
+        gruppen.push(g);
+      }
+      for (const [serie, namen] of SERIEN) {
+        const g = el("optgroup"); g.label = serie;
+        for (const [id, name] of Object.entries(namen)) if (typVon(id)) g.append(option("neu:" + id, name));
+        gruppen.push(g);
+      }
+      plusFeld.replaceChildren(...gruppen);
+      plusFeld.value = "";
+      plusFeld.disabled = gesperrt();
+    }
+  }
+  if (anzahlFeld) anzahlFeld.addEventListener("change", () => setzeAnzahl(+anzahlFeld.value));
+  if (plusFeld) {
+    // Liste beim Aufklappen auffrischen (Level aendern sich laufend)
+    plusFeld.addEventListener("pointerdown", () => { if (plusFeld.value === "") zeigeSteuerung(); });
+    plusFeld.addEventListener("change", () => {
+      const [art, wert] = plusFeld.value.split(":");
+      if (art === "neu") {
+        einschalten();
+        if (alle.length >= MAX_KAEMPFER) entferne(alle[0]); // voll: der Dienstaelteste geht
+        fuegeHinzu(typVon(wert));
+      } else if (art === "weg") {
+        entferne(alle[+wert]);
+        if (!alle.length) { const s = $("kaempfer"); if (s && s.checked) s.click(); }
+      }
+      merkeAuswahl();
+      zeigeSteuerung();
+    });
   }
 
   addEventListener("pagehide", () => { if (vorn) merkeLevel(); });
@@ -3039,8 +3161,10 @@
       const warAus = !vorn;
       if (warAus) { start(); if (schalter) schalter.checked = true; }
       kill.disabled = true;
+      endzeit = true; // sperrt sofort die Aufstellung
+      zeigeSteuerung();
       endgegner(warAus ? alle.length * 1300 + 1200 : 300);
     });
   }
-  if (an) start();
+  if (an) start(); else zeigeSteuerung();
 })();

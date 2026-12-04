@@ -60,6 +60,8 @@ Schalter **⚔ Kämpfer** oben rechts oder Taste **K**.
   **60 Attacken** – von Senbonzakura über Amaterasu und Shinra Tensei bis Final Flash, 3D-Manöver und Arise.
 - **Verwandlungen** ab Level 2 (Bankai, Bijū-Modus, Susanoo, Super-Saiyajin, Titan, …) und **Beschwörungen**
   (Kröte, Schattensoldaten, Ritter).
+- **Aufstellung:** im Kopf „N Kämpfer“ (1–15) wählen, oder über „＋ Kämpfer wählen …“ gezielt eine Figur (nach
+  Serie sortiert) dazuholen bzw. eine laufende entfernen. Wirkt sofort und wird gemerkt.
 - Lebensbalken, Ausweichen, Blocken, K.O., **Level** (bleiben im localStorage).
 - Zwei Ebenen: vor und hinter den Karten.
 - Das Fenster darf leiden: Beben, Blitze, Glasrisse, Brandflecken auf den Chats, Chats zerspringen in Scherben
