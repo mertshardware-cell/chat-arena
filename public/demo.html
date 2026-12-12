@@ -38,6 +38,8 @@
         <button type="button" class="kf-kill" id="kaempfer-kill" title="Endgegner rufen">☠ Kill</button>
         <select class="kf-steuer" id="kaempfer-anzahl" title="Wie viele Kämpfer gleichzeitig (Aufstellung wird gemerkt)" aria-label="Anzahl Kämpfer"></select>
         <select class="kf-steuer kf-plus" id="kaempfer-plus" title="Kämpfer gezielt hinzufügen oder entfernen" aria-label="Kämpfer wählen"></select>
+        <button type="button" class="kf-steuer kf-ton" id="kaempfer-ton" title="Ton an/aus (Taste M)" aria-label="Ton der Kämpfer" aria-pressed="true">🔊</button>
+        <input type="range" class="kf-laut" id="kaempfer-laut" min="0" max="100" step="5" value="65" title="Lautstärke" aria-label="Lautstärke">
         <label class="schalter"><input type="checkbox" class="kipp"> Hinweis bei neuer Rückfrage</label>
       </span>
     </div>
@@ -111,6 +113,7 @@
   </main>
 
   <script src="demo.js"></script>
+  <script src="kaempfer-ton.js"></script>
   <script src="kaempfer.js"></script>
 </body>
 </html>

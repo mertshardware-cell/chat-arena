@@ -68,6 +68,9 @@ Schalter **⚔ Kämpfer** oben rechts oder Taste **K**.
 - **Passive Fähigkeiten:** Regeneration (Piccolo, Tsunade, Titanen), Konter nach einem Block (Byakuya, Aizen, Kenpachi,
   Levi, …), Gaaras Sandschild.
 - Lebensbalken, Ausweichen, Blocken, K.O., **Level** (bleiben im localStorage).
+- **Ton:** jede Attacke hat ihren eigenen Klang, dazu Einschläge, Klingen, Strahlen, Glas, Verwandlungen und Endgegner. Alles
+  wird live im Browser erzeugt (Web Audio) – keine Tondateien, keine Aufnahmen aus den Serien. 🔊 im Kopf oder Taste **M**,
+  daneben die Lautstärke. Der Browser gibt Ton erst nach einem Klick ins Fenster frei, bis dahin blinkt 🔊.
 - Zwei Ebenen: vor und hinter den Karten.
 - Das Fenster darf leiden: Beben, Blitze, Glasrisse, Brandflecken auf den Chats, Chats zerspringen in Scherben
   (und bauen sich wieder auf – an den echten Daten ändert sich nie etwas).
@@ -109,6 +112,7 @@ Dashboard ggf. weniger an – dann `lib/sammeln.js` anpassen.
 - `server.js` – HTTP-Server (Node, keine Abhängigkeiten)
 - `lib/sammeln.js` – liest und bewertet alle Quellen
 - `public/` – Oberfläche: `index.html`, `app.js`, `app.css`, `mindmap.js`, Kämpfer in `kaempfer.js`/`kaempfer.css`,
+  Klänge in `kaempfer-ton.js`,
   Demo in `demo.html`/`demo.js`
 - `start.ps1`, `Chat-Arena.cmd` – Start (Server versteckt + Edge-App-Fenster)
 - `autostart-einrichten.ps1` – Autostart- bzw. Desktop-Verknüpfung
@@ -120,7 +124,7 @@ Dashboard ggf. weniger an – dann `lib/sammeln.js` anpassen.
 **Chat-Arena** is a small local dashboard for Claude Code on Windows. It lists all running chats, shows which
 ones are working, how many agents they run and which ones are waiting for your answer (list or mind-map view).
 On top, 31 anime-style stick figures (75 attacks, beam clashes, binding spells, passives) fight across the chat cards with over-the-top effects – screen shake,
-cracked glass, shattering cards – and a **☠ Kill** button summons an overpowered final boss that wipes them all
+cracked glass, shattering cards, synthesised sound effects (no samples) – and a **☠ Kill** button summons an overpowered final boss that wipes them all
 out within a minute.
 
 Run `node server.js` (Node 18+, no dependencies) and open http://127.0.0.1:8797/, or double-click

@@ -21,6 +21,7 @@
     rache: 0.6,         // ... direkt nachdem man getroffen wurde
     immer: false,       // ohne Schalter/Speicher sofort starten
     speichern: true,    // Level im localStorage merken
+    ton: true,          // Klaenge, solange nichts anderes gemerkt ist
     startLevel: null,   // Zahl oder [von, bis] fuer die Demo
     beben: true,        // Seite wackelt bei grossen Treffern
     pause: [1400, 4200],
@@ -30,6 +31,7 @@
   const SPEICHER = "chat-arena-kaempfer";
   const SPEICHER_LV = "chat-arena-kaempfer-level";
   const SPEICHER_AUSWAHL = "chat-arena-kaempfer-auswahl"; // selbst gewaehlte Aufstellung (Liste von Figuren-IDs)
+  const SPEICHER_TON = "chat-arena-kaempfer-ton";          // { an, laut }
   const MAX_KAEMPFER = 15;
   const STOPP = Symbol("stopp");     // Kaempfer wurden ausgeschaltet
   const WEG = Symbol("weg");         // Ziel ist waehrenddessen verschwunden
@@ -278,6 +280,8 @@
   const zufall = (a, b) => a + Math.random() * (b - a);
   const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
   const einer = (liste) => liste[Math.floor(Math.random() * liste.length)];
+  // Klaenge kommen aus kaempfer-ton.js; fehlt die Datei, bleibt es einfach still
+  const TON = window.KaempferTon || { attacke() {}, effekt() {}, schalte() {}, lautstaerke() {}, wartet: false };
   const raus = (t) => 1 - (1 - t) * (1 - t);
   const rein = (t) => t * t;
   const weich = (t) => t * t * (3 - 2 * t);
@@ -391,6 +395,7 @@
   }
   // Sprung im Fensterglas; lange Dauer = bleibt eine Weile (hoechstens 16 gleichzeitig)
   function riss(x, y, dauer, gr) {
+    TON.effekt("riss", x);
     const alteRisse = vorn.querySelectorAll(".kf-riss");
     if (alteRisse.length > 15) alteRisse[0].remove();
     const d = ding("kf-riss", x, y), ms = dauer || 1800, s = gr || 1;
@@ -399,7 +404,8 @@
     danachWeg(d, d.animate([{ opacity: 0, scale: 0.6 * s }, { opacity: 1, scale: s, offset: Math.min(0.08, 150 / ms) }, { opacity: 1, scale: s, offset: 0.85 }, { opacity: 0, scale: s }], { duration: ms }));
   }
 
-  function knall(x, y, farbe, gr) {
+  function knall(x, y, farbe, gr, klang) {
+    TON.effekt(klang || "knall", x, { gr });
     const d = ding("kf-knall", x, y);
     d.style.setProperty("--f", farbe);
     groesse(d, gr);
@@ -412,7 +418,7 @@
     if (gr >= 100) { beben(gr / 25); blende(farbe, 220, 0.18); }
     if (gr >= 140) riss(x, y);
   }
-  function rauch(x, y, gr) { knall(x, y, "#b9b5c4", gr || 56); }
+  function rauch(x, y, gr) { knall(x, y, "#b9b5c4", gr || 56, "rauch"); }
 
   function staub(x, y, richtung) {
     if (last() > BUDGET * 0.6) return;
@@ -430,6 +436,7 @@
   }
 
   function strahl(a, b, farbe, dick, ms) {
+    TON.effekt("strahl", (a.x + b.x) / 2, { dick, ms });
     const d = ding("kf-strahl", a.x, a.y);
     d.style.setProperty("--f", farbe);
     d.style.width = Math.hypot(b.x - a.x, b.y - a.y) + "px";
@@ -457,6 +464,7 @@
 
   // Geschoss von a nach b; Promise, sobald es ankommt
   function geschoss(klasse, farbe, a, b, ms, gr) {
+    TON.effekt(klasse === "kf-meteor" ? "meteor" : "geschoss", (a.x + b.x) / 2, { gr, ms });
     const d = ding(klasse, a.x, a.y);
     d.style.setProperty("--f", farbe);
     if (gr) groesse(d, gr);
@@ -466,6 +474,7 @@
 
   // Schwert-Schwung als Bogen um den Punkt
   function bogen(x, y, farbe, richtung, gr) {
+    TON.effekt("bogen", x);
     const d = ding("kf-bogen", x, y);
     d.style.setProperty("--f", farbe);
     groesse(d, gr);
@@ -474,6 +483,7 @@
   }
 
   function schnitt(x, y, winkel, laenge, farbe) {
+    TON.effekt("schnitt", x);
     const d = ding("kf-schnitt", x, y);
     d.style.rotate = winkel + "deg";
     if (farbe) d.style.setProperty("--f", farbe);
@@ -483,6 +493,7 @@
 
   // Viele kleine Teile fliegen im Bogen von a nach b (Bluetenblaetter)
   function schwarm(a, b, n, klasse, dauer) {
+    TON.effekt("schwarm", b.x, { ms: dauer, ameise: klasse === "kf-ameise" });
     n = Math.max(6, ausduennen(n));
     for (let i = 0; i < n; i++) {
       const d = ding(klasse, a.x + zufall(-6, 6), a.y + zufall(-12, 12));
@@ -499,6 +510,7 @@
 
   // Kette aus Teilen, die sich von a nach b schlaengelt (Eisdrache, Gliederschwert)
   function schlange(a, b, n, klasse, farbe, dauer, zurueck) {
+    TON.effekt("schlange", (a.x + b.x) / 2, { kette: klasse.includes("kf-glied") });
     const lang = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const nx = -(b.y - a.y) / lang, ny = (b.x - a.x) / lang;
     const bilder = [];
@@ -518,6 +530,7 @@
   }
 
   function flammen(x, y, farbe, n, ms) {
+    TON.effekt("flammen", x, { ms });
     for (let i = 0; i < n; i++) {
       const d = ding("kf-flamme", x + zufall(-24, 24), y + zufall(-6, 14));
       d.style.setProperty("--f", farbe);
@@ -620,6 +633,7 @@
     const voll = last() > BUDGET * 0.6;
     if (!voll) e.animate([{ filter: "brightness(2) saturate(1.4)" }, { filter: "brightness(1)" }], { duration: stark ? 380 : 200 });
     const r = e.getBoundingClientRect();
+    TON.effekt("karte", r.left + r.width / 2, { stark });
     if (voll && !stark && !text) return; // bei Ueberlast keine kleinen Schadenszahlen
     const zahl = text || "-" + Math.round(stark ? zufall(4000, 9999) : zufall(80, 900));
     schrift("kf-schaden" + (stark ? " gross" : ""), zahl, zufall(r.left + r.width * 0.3, r.left + r.width * 0.7), r.top + zufall(0, 14), 1100);
@@ -657,6 +671,7 @@
     const r = e.getBoundingClientRect();
     if (!r.width || r.width > 1000 || r.height > 600) return;
     zerbrochen.add(e);
+    TON.effekt("zerbrechen", r.left + r.width / 2);
     const W = r.width, H = r.height;
     const cx = klemme((x ?? r.left + W / 2) - r.left, 4, W - 4), cy = klemme((y ?? r.top + H / 2) - r.top, 4, H - 4);
     const rand = wenige
@@ -880,6 +895,7 @@
         k.hp = maxLeben();
         zeigeLeben();
         schrift("kf-ruf gold", "LEVEL UP!  Lv " + k.lv, pos.x, kopfY() - 18, 1700);
+        TON.effekt("stufe", pos.x);
         knall(pos.x, pos.y - 30, "#ffd23f", 96);
         aura("#ffd23f", 900, true);
         // Systemfenster wie in einem Level-Spiel
@@ -939,6 +955,7 @@
     // Teilchen, die zur Figur hin gesogen werden (Aufladen)
     function sog(farbe, n, ziel) {
       const z = ziel || hand();
+      TON.effekt("sog", z.x);
       for (let i = 0; i < n; i++) {
         const w = zufall(0, Math.PI * 2), r = zufall(60, 130);
         const d = ding("kf-funke", z.x + Math.cos(w) * r, z.y + Math.sin(w) * r);
@@ -960,6 +977,7 @@
 
     // Zackenlinie von a nach b, wird jedes dritte Bild neu gewuerfelt
     async function blitz(holA, holB, ms, klasse) {
+      TON.effekt("blitz", pos.x, { ms });
       const s = zeichnung();
       if (klasse) s.classList.add(klasse);
       const linien = [svgTeil(s, "polyline"), svgTeil(s, "polyline")];
@@ -997,6 +1015,7 @@
     function aufraeumen() {
       for (const d of haengend) d.remove();
       haengend.clear();
+      if (k.klang) { k.klang.aus(150); k.klang = null; } // abgebrochene Attacke verstummt
       anHand = null;
       teile.av.style.visibility = "";
       figur.classList.remove("kf-gezogen", "kf-ohne-klinge", "kf-maske-auf", "kf-auge-glueht", "kf-rot");
@@ -1014,6 +1033,7 @@
 
     async function verwandeln(z) {
       const f = typ.form;
+      k.klang = TON.effekt("verwandeln", pos.x);
       zieh(true);
       einschlag(z);
       ruf(f.vor, "leise");
@@ -1031,6 +1051,7 @@
       hell();
       banner(f.ruf, f.farbe);
       ruf(f.ruf, f.leise ? "leise" : "gold");
+      TON.effekt("verwandelt", pos.x, { blitz: !!f.blitz, titan: !!f.titan });
       k.form = typ.formImmer ? 3 : 4;
       figur.classList.add("kf-form");
       if (f.haar) figur.style.setProperty("--haar", f.haar);
@@ -1196,6 +1217,7 @@
         const w = Math.random();
         if (w < 0.13) { // ausweichen
           k.sperre = jetzt + 1800;
+          TON.effekt("ausweichen", pos.x);
           schrift("kf-ruf leise", "Shunpo!", pos.x, kopfY(), 900);
           schlag = { art: "weich", richtung };
           k.lauf++;
@@ -1208,6 +1230,7 @@
           p.av = 120; p.neig = -8;
           funken(pos.x - richtung * 10, pos.y - 36, schild ? "#d9b13b" : "#fff", 9, 32);
           funken(pos.x - richtung * 10, pos.y - 36, "#ffd23f", 5, 24);
+          TON.effekt(schild ? "sandschild" : "block", pos.x);
           schrift("kf-schaden", schild ? "SANDSCHILD" : "BLOCK", pos.x, pos.y - 84, 800);
           schlag = { art: "block", richtung, von };
           k.lauf++;
@@ -1216,6 +1239,7 @@
       }
       const schaden = Math.round((stark ? zufall(18, 30) : zufall(5, 10)) * von.kraft() / (k.formSkala > 1.2 ? 1.6 : 1));
       k.hp -= schaden;
+      TON.effekt("treffer", pos.x, { stark });
       zeigeLeben();
       schrift("kf-schaden" + (stark ? " gross" : ""), text || "-" + schaden, pos.x + zufall(-10, 10), pos.y - 84 * k.skala, 1000);
       figur.animate([{ opacity: 0.25, filter: "brightness(3)" }, { opacity: 1, filter: "brightness(1)" }], { duration: 240 });
@@ -1276,6 +1300,7 @@
       if (k.ko || k.tot) return;
       k.gefesselt = performance.now() + ms;
       k.fesselArt = art; k.fesselVon = von;
+      TON.effekt("fessel-" + art, pos.x); // "duell" und "zug" klingen schon ueber die Attacke
       if (art === "angst") schrift("kf-ruf leise", "!!", pos.x, kopfY(), 800);
       k.lauf++;
     };
@@ -1320,6 +1345,7 @@
       schlag = null;
       endeForm();
       zieh(false);
+      TON.effekt("ko", pos.x);
       schrift("kf-ruf rot", "K.O.!", pos.x, kopfY(), 1300);
       blende("#ff2d2d", 300, 0.2);
       await haltung({ neig: -50, av: 160, ah: 150, bv: 25, bh: -25, hock: 6 }, 160);
@@ -1342,6 +1368,8 @@
       await tween(40, () => {}); // eigene Aktion abbrechen lassen
       for (const d of haengend) d.remove();
       haengend.clear(); anHand = null;
+      if (k.klang) { k.klang.aus(80); k.klang = null; }
+      TON.effekt("vernichten", pos.x);
       figur.classList.remove("kf-gezogen", "kf-ohne-klinge", "kf-rot");
       const s = k.skala, mx = pos.x, my = pos.y - k.hoch - 30 * s;
       schrift("kf-ruf rot", einer(["AAARGH!", "Nein …!", "Unmöglich …", "GAAAH!", "So stark …?!"]), pos.x, kopfY(), 1200);
@@ -2645,6 +2673,7 @@
       if (!g || !g.fesseln || g.ko || g.formSkala > 1.2 || g.gefesselt > performance.now()) return A.kamehameha(z);
       const meine = typ.strahl || "#4db8ff", seine = g.typ.strahl || g.typ.farbe;
       einschlag(z);
+      k.klang = TON.attacke("strahlDuell", (pos.x + g.pos.x) / 2);
       ruf("Strahlenduell!", "gold");
       g.fesseln(3400, "duell", k);
       await haltung({ ...BREIT, av: 92, ah: 80, neig: 6 }, 260);
@@ -2966,6 +2995,14 @@
       await warte(400);
     };
 
+    // Jede Attacke beginnt mit ihrem eigenen Klang (hintere Ebene leiser). Das Strahlenduell meldet sich
+    // selbst, weil es ohne passenden Gegner zur Kamehameha wird.
+    for (const n of Object.keys(A)) {
+      if (n === "strahlDuell") continue;
+      const machen = A[n];
+      A[n] = (z) => { k.klang = TON.attacke(n, pos.x, k.tiefe === 0 ? 0.6 : 1); return machen(z); };
+    }
+
     // ----- Auswahl -----
 
     function naechsteAttacke() {
@@ -3132,6 +3169,7 @@
   }
 
   function bossRuf(text, art) {
+    if (art === "rot") TON.effekt("bossRuf", boss.pos.x);
     schrift("kf-ruf boss" + (art ? " " + art : ""), text, boss.pos.x, boss.pos.y - boss.hoch - 64 * BOSS_S - 14, 1700);
   }
   function bossArm(a, ms, hinten) {
@@ -3175,6 +3213,7 @@
       const f = ding("kf-riesenfaust", z.x, z.y);
       await tween(380, (t) => { f.style.translate = `0px ${(-innerHeight * (1 - rein(t))).toFixed(1)}px`; });
       bossArm(-10, 120).catch(() => {});
+      TON.effekt("bossStampf", z.x);
       blende("#ff0000", 220, 0.3);
       beben(14, 1000);
       einschlagBoss(z.x, z.y, 200);
@@ -3191,6 +3230,7 @@
       await ruhe(250);
       const z = ziel();
       bossArm(-30, 110).catch(() => {});
+      TON.effekt("bossKlinge", z.x);
       const d = ding("kf-schnitt kf-riesig", breite() / 2, z.y);
       d.style.width = breite() * 1.4 + "px"; d.style.marginLeft = -breite() * 0.7 + "px";
       d.style.rotate = zufall(-7, 7) + "deg";
@@ -3222,6 +3262,7 @@
       await tod;
     } else if (art === "packen") {
       bossRuf("Komm her.", "leise");
+      TON.effekt("bossHand", k.pos.x);
       await bossArm(95, 300);
       const z = ziel();
       const h = ding("kf-schattenhand", z.x, z.y + 34 * k.skala);
@@ -3264,6 +3305,7 @@
       if (w < 0.28) { // Stampfen
         await tween(380, (t) => { boss.hoch = Math.sin(Math.PI * t) * 40; });
         boss.hoch = 0;
+        TON.effekt("bossStampf", boss.pos.x);
         beben(13, 800);
         const welle = ding("kf-welle", boss.pos.x, boss.pos.y);
         danachWeg(welle, welle.animate([{ scale: "0.2 1", opacity: 1 }, { scale: "9 1.4", opacity: 0 }], { duration: 800, easing: "ease-out" }));
@@ -3281,6 +3323,7 @@
         boss.dir = pt.x >= boss.pos.x ? 1 : -1;
         await bossArm(170, 260);
         bossArm(-20, 100).catch(() => {});
+        TON.effekt("bossKlinge", boss.hand().x);
         bogen(boss.hand().x, boss.hand().y, "#ff2d2d", boss.dir, 160);
         await geschoss("kf-sichel kf-schwarz", "#ff2d2d", boss.hand(), pt, 260);
         einschlagBoss(pt.x, pt.y, 150);
@@ -3306,6 +3349,7 @@
     for (let i = 0; i < 4; i++) sog_auf(boss.kopf(), 14);
     await ruhe(1300);
     banner("WELTENENDE", "#ff2d2d");
+    TON.effekt("weltenende");
     blende("#fff", 1000, 1);
     beben(14, 2000);
     hell();
@@ -3346,6 +3390,7 @@
       const hell = dunkel("#0a0000", 0.6);
       blende("#ff0000", 500, 0.3);
       banner("☠ ENDGEGNER ☠", "#ff2d2d");
+      TON.effekt("bossAuftritt");
       for (const k of alle) if (!k.ko && Math.random() < 0.6) schrift("kf-ruf leise", einer(["Was …?!", "Diese Aura …", "Weg hier!", "Nein …"]), k.pos.x, k.pos.y - 98 * k.skala, 1400);
       await ruhe(1000);
       await tween(520, (t) => { b.hoch = (innerHeight + 300) * (1 - rein(t)); });
@@ -3460,6 +3505,7 @@
     naechsteNr = alle.length;
     for (const k of alle) k.leben();
     anfordern();
+    zeigeTon();
     zeigeSteuerung();
   }
 
@@ -3473,6 +3519,7 @@
     document.body.classList.remove("kf-an");
     vorn = hinten = null; alle = [];
     boss = null; endzeit = false;
+    zeigeTon();
     male.length = 0;
     const kb = $("kaempfer-kill");
     if (kb) kb.disabled = false;
@@ -3565,6 +3612,45 @@
     });
   }
 
+  // Ton: Lautsprecher-Knopf (Taste M) und Lautstaerke, beides wird gemerkt
+  const tonKnopf = $("kaempfer-ton"), lautFeld = $("kaempfer-laut");
+  const gemerkterTon = (OPT.speichern && lies(SPEICHER_TON, null)) || {};
+  const tonStand = {
+    an: typeof gemerkterTon.an === "boolean" ? gemerkterTon.an : OPT.ton,
+    laut: Number.isFinite(gemerkterTon.laut) ? klemme(gemerkterTon.laut, 0, 100) : 65,
+  };
+  function zeigeTon() {
+    TON.lautstaerke((tonStand.laut / 100) ** 2); // quadratisch: fuehlt sich gleichmaessig an
+    TON.schalte(tonStand.an && !!vorn);
+    if (lautFeld) { lautFeld.value = String(tonStand.laut); lautFeld.disabled = !tonStand.an; }
+    if (!tonKnopf) return;
+    tonKnopf.textContent = tonStand.an ? "🔊" : "🔇";
+    tonKnopf.setAttribute("aria-pressed", String(tonStand.an));
+    tonKnopf.classList.toggle("kf-wartet", TON.wartet);
+    tonKnopf.title = TON.wartet ? "Ton ist an – einmal irgendwo ins Fenster klicken, dann gibt der Browser ihn frei" : `Ton ${tonStand.an ? "aus" : "an"}schalten (Taste M)`;
+  }
+  function setzeTon(neu) {
+    Object.assign(tonStand, neu);
+    if (OPT.speichern) schreib(SPEICHER_TON, tonStand);
+    zeigeTon();
+  }
+  TON.beiWechsel = zeigeTon;
+  if (tonKnopf) {
+    // Blinkt der Knopf noch (Browser hat den Ton nicht freigegeben), gibt die erste Bedienung ihn nur frei
+    let warWartend = false;
+    for (const art of ["pointerdown", "keydown"]) addEventListener(art, () => { warWartend = TON.wartet; }, true);
+    tonKnopf.addEventListener("click", () => {
+      if (warWartend && tonStand.an) { warWartend = false; return; }
+      setzeTon({ an: !tonStand.an });
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() !== "m" || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+      if (e.target.closest && e.target.closest("input:not([type=range], [type=checkbox]), textarea, select, [contenteditable]")) return;
+      tonKnopf.click();
+    });
+  }
+  if (lautFeld) lautFeld.addEventListener("input", () => setzeTon({ laut: +lautFeld.value }));
+
   addEventListener("pagehide", () => { if (vorn) merkeLevel(); });
 
   const schalter = $("kaempfer");
@@ -3578,7 +3664,7 @@
     // Taste K schaltet um (nicht beim Tippen in Feldern)
     addEventListener("keydown", (e) => {
       if (e.key.toLowerCase() !== "k" || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
-      if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.target.closest && e.target.closest("input:not([type=range], [type=checkbox]), textarea, select, [contenteditable]")) return;
       schalter.click();
     });
   }
@@ -3595,5 +3681,5 @@
       endgegner(warAus ? alle.length * 1300 + 1200 : 300);
     });
   }
-  if (an) start(); else zeigeSteuerung();
+  if (an) start(); else { zeigeTon(); zeigeSteuerung(); }
 })();

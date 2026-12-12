@@ -346,6 +346,10 @@ body.kf-an main { position: relative; z-index: 1; }
 .kf-steuer:hover { border-color: #a957ff; }
 .kf-steuer:disabled { opacity: .5; cursor: default; }
 .kf-plus { max-width: 150px; }
+.kf-ton.kf-wartet { animation: kf-wartet 1.4s ease-in-out infinite; }
+@keyframes kf-wartet { 50% { opacity: .35; } }
+.kf-laut { width: 70px; accent-color: #a957ff; cursor: pointer; vertical-align: middle; }
+.kf-laut:disabled { opacity: .4; cursor: default; }
 .kopf-aktionen { flex-wrap: wrap; row-gap: 6px; }
 
 /* ---------- Faehigkeiten-Paket 3: Fesseln, Duelle, Ultimates ---------- */
